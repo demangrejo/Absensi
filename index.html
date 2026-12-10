@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absensi Kantor - Priscila</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#EEF2F7] min-h-screen pb-6">
+
+<div class="bg-[#0D47A1] text-white px-4 py-4 flex items-center justify-between">
+  <div><h1 class="font-bold text-lg">Priscila</h1><p class="text-[12px] text-blue-200" id="tanggal">Loading...</p></div>
+  <div class="w-10 h-10 bg-white text-[#0D47A1] font-bold rounded-full flex items-center justify-center">TY</div>
+</div>
+
+<div class="max-w-[480px] mx-auto px-3 pt-3 space-y-3">
+  <!-- PETA -->
+  <div class="bg-white rounded-[20px] p-3 shadow">
+    <div class="h-[200px] bg-green-100 rounded-2xl relative flex items-center justify-center">
+      <p class="text-6xl">🗺️</p>
+      <div class="absolute inset-0 flex items-center justify-center"><div class="w-16 h-16 border-[3px] border-[#0D47A1] rounded-full bg-blue-500/20 flex items-center justify-center"><div class="w-3 h-3 bg-[#0D47A1] rounded-full border-2 border-white"></div></div></div>
+      <div class="absolute bottom-2 left-2 bg-white px-2 py-1 rounded text-[11px] font-bold">📍 Kantor Pusat</div>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="bg-white rounded-[20px] p-4 shadow flex justify-between items-center">
+    <div><p class="text-[13px] text-gray-500">Status Jarak: <span id="jarakText">Mencari...</span></p><p id="statusRadius" class="font-bold text-gray-500">Mencari lokasi...</p></div>
+    <button onclick="cekLokasi()" class="bg-gray-100 px-3 py-2 rounded-lg">🔄</button>
+  </div>
+
+  <!-- REKAP -->
+  <div class="bg-white rounded-[20px] p-4 shadow">
+    <h2 class="font-bold text-[#0D47A1]">🕒 Rekap Hari Ini</h2>
+    <div class="grid grid-cols-2 gap-3 mt-3">
+      <div class="bg-green-50 rounded-xl p-3"><p class="text-sm text-gray-600">Jam Masuk</p><p id="jamMasuk" class="text-2xl font-bold text-green-600">--:--</p></div>
+      <div class="bg-red-50 rounded-xl p-3"><p class="text-sm text-gray-600">Jam Pulang</p><p id="jamPulang" class="text-2xl font-bold text-red-600">--:--</p></div>
+      <div class="bg-green-50 rounded-xl p-3"><p class="text-sm text-gray-600">Terlambat</p><p id="terlambat" class="text-lg font-bold text-green-600">0 menit</p></div>
+      <div class="bg-green-50 rounded-xl p-3"><p class="text-sm text-gray-600">Mendahului</p><p id="mendahului" class="text-lg font-bold text-green-600">0 menit</p></div>
+    </div>
+    <p id="pesan" class="text-center text-sm text-gray-500 mt-3">Belum absen hari ini</p>
+  </div>
+
+  <!-- TOMBOL ABSEN - TANPA FACECAM -->
+  <div class="bg-white rounded-[20px] p-4 shadow">
+    <div class="grid grid-cols-2 gap-3">
+      <button id="btnMasuk" onclick="absen('Masuk')" class="bg-[#0D47A1] text-white font-bold py-4 rounded-xl disabled:opacity-40 disabled:bg-gray-300">Masuk</button>
+      <button id="btnPulang" onclick="absen('Pulang')" class="bg-white border-2 border-[#0D47A1] text-[#0D47A1] font-bold py-4 rounded-xl disabled:opacity-40">Pulang</button>
+    </div>
+    <p class="text-center text-[12px] text-gray-500 mt-2">Hanya bisa absen jika di dalam zona kantor</p>
+    <button onclick="simulasiRadius()" class="w-full mt-2 bg-amber-100 text-amber-800 font-bold py-2 rounded-xl text-sm">📍 Simulasi Dalam Radius (Buat Coba)</button>
+  </div>
+</div>
+
+<script>
+// ===== GANTI 2 INI =====
+const SUPABASE_URL = "https://rgvmaukbtaodnnsnjikl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wmy0Yuvhfkr8LepiwlU0tA_J6jLH0wa";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let dalamRadius = false;
+let dataAbsen = {};
+const KARYAWAN_ID = 1;
+function jamNow(){ return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
+
+async function loadDariDatabase(){
+  const today = new Date().toISOString().slice(0,10);
+  const { data } = await supabaseClient.from('absensi').select('*').eq('karyawan_id', KARYAWAN_ID).eq('tanggal', today).single();
+  if(data){
+    dataAbsen = data;
+    if(data.jam_masuk) document.getElementById('jamMasuk').innerText = data.jam_masuk.slice(0,5);
+    if(data.jam_pulang) document.getElementById('jamPulang').innerText = data.jam_pulang.slice(0,5);
+    if(data.jam_masuk) document.getElementById('pesan').innerText = '✅ Sudah absen, tersimpan di database!';
+  }
+  updateTombol();
+}
+function updateTombol(){
+  document.getElementById('btnMasuk').disabled = !dalamRadius || !!dataAbsen.jam_masuk;
+  document.getElementById('btnPulang').disabled = !dalamRadius || !dataAbsen.jam_masuk || !!dataAbsen.jam_pulang;
+  if(!dalamRadius){
+    document.getElementById('btnMasuk').innerText='Masuk • Luar Zona';
+    document.getElementById('btnPulang').innerText='Pulang • Luar Zona';
+  } else {
+    document.getElementById('btnMasuk').innerText = dataAbsen.jam_masuk ? 'Sudah Masuk ✓' : 'Masuk';
+    document.getElementById('btnPulang').innerText = dataAbsen.jam_pulang ? 'Sudah Pulang ✓' : 'Pulang';
+  }
+}
+function simulasiRadius(){
+  dalamRadius=true;
+  document.getElementById('jarakText').innerText='45 m';
+  document.getElementById('statusRadius').innerText='Dalam Zona • 45 m';
+  document.getElementById('statusRadius').className='font-bold text-green-600';
+  updateTombol();
+}
+function cekLokasi(){
+  if(!navigator.geolocation) return alert('GPS tidak didukung');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    let d = Math.sqrt(Math.pow((pos.coords.latitude+7.84)*111000,2)+Math.pow((pos.coords.longitude-110.16)*111000,2));
+    if(d <= 100){ dalamRadius=true; document.getElementById('jarakText').innerText=Math.round(d)+' m'; document.getElementById('statusRadius').innerText='Dalam Zona • '+Math.round(d)+' m'; document.getElementById('statusRadius').className='font-bold text-green-600'; }
+    else { dalamRadius=false; document.getElementById('jarakText').innerText=(d/1000).toFixed(1)+' km'; document.getElementById('statusRadius').innerText='Luar Zona • '+(d/1000).toFixed(1)+' km'; document.getElementById('statusRadius').className='font-bold text-red-600'; }
+    updateTombol();
+  },()=>{ alert('Izin lokasi ditolak. Pakai Simulasi untuk coba.'); });
+}
+async function absen(tipe){
+  if(!dalamRadius) return alert('Kamu di luar zona kantor, tidak bisa absen!');
+  if(!confirm('Yakin mau absen '+tipe+' sekarang pukul '+jamNow()+' ?')) return;
+  let jam = jamNow();
+  let today = new Date().toISOString().slice(0,10);
+  if(tipe==='Masuk'){
+    const { error } = await supabaseClient.from('absensi').insert({ karyawan_id: KARYAWAN_ID, tanggal: today, jam_masuk: jam, jarak_masuk: 45, status: 'Hadir' });
+    if(error) return alert('Gagal: '+error.message);
+  } else {
+    const { error } = await supabaseClient.from('absensi').update({ jam_pulang: jam }).eq('karyawan_id', KARYAWAN_ID).eq('tanggal', today);
+    if(error) return alert('Gagal: '+error.message);
+  }
+  alert('Berhasil Absen '+tipe+' pukul '+jam+' ✓');
+  location.reload();
+}
+document.getElementById('tanggal').innerText = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' • '+jamNow();
+loadDariDatabase(); cekLokasi();
+</script>
+</body>
+</html>
