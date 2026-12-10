@@ -3,68 +3,216 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Admin Absensi</title>
+<title>Admin - Absensi Kantor</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 </head>
 <body class="bg-gray-100 p-4">
-<div class="max-w-5xl mx-auto">
+<div class="max-w-6xl mx-auto">
+  <!-- HEADER -->
   <div class="flex flex-wrap gap-2 justify-between items-center bg-[#0D47A1] text-white p-4 rounded-2xl">
-    <h1 class="font-bold text-xl">📊 Dashboard Admin - Absensi Kantor</h1>
-    <button onclick="exportExcel()" class="bg-green-500 px-4 py-2 rounded-xl font-bold text-sm">⬇ Export Excel (CSV)</button>
+    <div><h1 class="font-bold text-xl">📊 Admin - Absensi Kantor</h1><p class="text-sm text-blue-200" id="adminNama">Loading...</p></div>
+    <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded-xl text-sm font-bold">Keluar</button>
   </div>
 
-  <div class="grid grid-cols-3 gap-3 mt-4">
-    <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Total Karyawan</p><p id="totalKaryawan" class="text-3xl font-bold">-</p></div>
-    <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Hadir Hari Ini</p><p id="hadirHariIni" class="text-3xl font-bold text-green-600">-</p></div>
-    <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Belum Absen</p><p id="belumAbsen" class="text-3xl font-bold text-red-600">-</p></div>
+  <!-- TABS -->
+  <div class="flex gap-2 mt-4">
+    <button id="btnTabRekap" onclick="showTab('rekap')" class="bg-[#0D47A1] text-white px-4 py-2 rounded-xl font-bold text-sm">📋 Rekap</button>
+    <button id="btnTabKaryawan" onclick="showTab('karyawan')" class="bg-white px-4 py-2 rounded-xl font-bold text-sm">👥 Karyawan</button>
+    <button id="btnTabSetting" onclick="showTab('setting')" class="bg-white px-4 py-2 rounded-xl font-bold text-sm">⚙️ Pengaturan</button>
   </div>
 
-  <div class="bg-white rounded-2xl mt-4 overflow-x-auto">
-    <table class="w-full text-sm min-w-[600px]">
-      <thead class="bg-gray-50"><tr class="text-left"><th class="p-3">Tanggal</th><th class="p-3">Nama</th><th class="p-3">Masuk</th><th class="p-3">Pulang</th><th class="p-3">Jarak</th><th class="p-3">Status</th></tr></thead>
-      <tbody id="tbody"><tr><td colspan="6" class="p-4 text-center text-gray-400">Loading...</td></tr></tbody>
-    </table>
+  <!-- TAB REKAP -->
+  <div id="tabRekap">
+    <div class="grid grid-cols-3 gap-3 mt-4">
+      <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Total Karyawan</p><p id="totalKaryawan" class="text-3xl font-bold">-</p></div>
+      <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Hadir Hari Ini</p><p id="hadirHariIni" class="text-3xl font-bold text-green-600">-</p></div>
+      <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Belum Absen</p><p id="belumAbsen" class="text-3xl font-bold text-red-600">-</p></div>
+    </div>
+    <div class="bg-white rounded-2xl mt-4 p-4">
+      <div class="flex flex-wrap gap-2 justify-between items-center">
+        <h3 class="font-bold">Rekap Absensi</h3>
+        <div class="flex gap-2">
+          <input type="date" id="filterTanggal" class="border rounded-lg p-2 text-sm">
+          <button onclick="loadRekap()" class="bg-gray-100 px-3 py-2 rounded-lg text-sm">Filter</button>
+          <button onclick="downloadExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-sm">⬇ Download Excel (.xlsx)</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto mt-3">
+        <table class="w-full text-sm min-w-[700px]"><thead class="bg-gray-50"><tr class="text-left"><th class="p-3">Tanggal</th><th class="p-3">Nama</th><th class="p-3">Jabatan</th><th class="p-3">Masuk</th><th class="p-3">Pulang</th><th class="p-3">Terlambat</th><th class="p-3">Status</th></tr></thead>
+        <tbody id="tbody"></tbody></table>
+      </div>
+    </div>
   </div>
-  <p class="text-center text-xs text-gray-400 mt-3">Auto refresh tiap 10 detik • Mode: Klik tombol + Dalam Zona (Tanpa Facecam)</p>
+
+  <!-- TAB KARYAWAN -->
+  <div id="tabKaryawan" class="hidden">
+    <div class="bg-white rounded-2xl mt-4 p-4">
+      <h3 class="font-bold">➕ Tambah Karyawan Baru</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
+        <input id="newNama" placeholder="Nama Lengkap" class="border rounded-xl p-3">
+        <input id="newNip" placeholder="NIP" class="border rounded-xl p-3">
+        <input id="newJabatan" placeholder="Jabatan (ex: Staff, Kepala Seksi)" class="border rounded-xl p-3">
+        <input id="newUsername" placeholder="Username login" class="border rounded-xl p-3">
+        <input id="newPassword" placeholder="Password" class="border rounded-xl p-3">
+        <select id="newRole" class="border rounded-xl p-3"><option value="karyawan">Karyawan</option><option value="admin">Admin</option></select>
+      </div>
+      <button onclick="tambahKaryawan()" class="w-full bg-[#0D47A1] text-white font-bold py-3 rounded-xl mt-3">Tambah Karyawan</button>
+    </div>
+    <div class="bg-white rounded-2xl mt-4 p-4">
+      <h3 class="font-bold">Daftar Karyawan</h3>
+      <div id="listKaryawan" class="mt-3 space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- TAB SETTING -->
+  <div id="tabSetting" class="hidden">
+    <div class="bg-white rounded-2xl mt-4 p-4">
+      <h3 class="font-bold">⚙️ Pengaturan Jam Kerja & Zona</h3>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
+        <div><label class="text-sm font-bold">Nama Kantor</label><input id="setNamaKantor" class="w-full border rounded-xl p-3 mt-1"></div>
+        <div><label class="text-sm font-bold">Jam Masuk</label><input id="setJamMasuk" type="time" class="w-full border rounded-xl p-3 mt-1"></div>
+        <div><label class="text-sm font-bold">Jam Pulang</label><input id="setJamPulang" type="time" class="w-full border rounded-xl p-3 mt-1"></div>
+        <div><label class="text-sm font-bold">Toleransi Terlambat (menit)</label><input id="setToleransi" type="number" class="w-full border rounded-xl p-3 mt-1"></div>
+        <div><label class="text-sm font-bold">Latitude Kantor</label><input id="setLat" type="text" class="w-full border rounded-xl p-3 mt-1"></div>
+        <div><label class="text-sm font-bold">Longitude Kantor</label><input id="setLng" type="text" class="w-full border rounded-xl p-3 mt-1"></div>
+        <div><label class="text-sm font-bold">Radius Zona (meter)</label><input id="setRadius" type="number" class="w-full border rounded-xl p-3 mt-1"></div>
+      </div>
+      <div class="flex gap-2 mt-3">
+        <button onclick="pakaiLokasiSaya()" class="bg-amber-100 text-amber-800 font-bold px-4 py-2 rounded-xl text-sm">📍 Pakai Lokasi Saya Sekarang Sebagai Titik Kantor</button>
+        <button onclick="simpanSetting()" class="bg-[#0D47A1] text-white font-bold px-6 py-2 rounded-xl text-sm">Simpan Pengaturan</button>
+      </div>
+      <p class="text-xs text-gray-500 mt-2">Cara isi Lat/Lng: Buka Google Maps -> Klik kanan di lokasi kantor -> Copy angka yang muncul. Atau klik tombol "Pakai Lokasi Saya" kalau kamu lagi di kantor.</p>
+    </div>
+  </div>
 </div>
 
 <script>
-// ===== GANTI 2 INI SAMA KAYAK DI index.html =====
 const SUPABASE_URL = "https://rgvmaukbtaodnnsnjikl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wmy0Yuvhfkr8LepiwlU0tA_J6jLH0wa";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let dataRekap = [];
+let user = JSON.parse(localStorage.getItem('user_login')||'null');
+if(!user || user.role!=='admin'){ alert('Hanya admin yang bisa buka halaman ini'); location.href='login.html'; }
+document.getElementById('adminNama').innerText = 'Halo, '+user.nama+' • Login sebagai Admin';
+let dataRekap=[], listKaryawan=[], setting={};
 
-async function load(){
-  const { data: rekap } = await supabaseClient.from('absensi').select('*, karyawan(nama,nip,jabatan)').order('tanggal',{ascending:false}).order('jam_masuk',{ascending:false}).limit(100);
-  const { data: karyawan } = await supabaseClient.from('karyawan').select('*');
-  dataRekap = rekap || [];
-  document.getElementById('totalKaryawan').innerText = (karyawan||[]).length;
-  const today = new Date().toISOString().slice(0,10);
-  const hadir = dataRekap.filter(r=>r.tanggal===today).length;
-  document.getElementById('hadirHariIni').innerText = hadir;
-  document.getElementById('belumAbsen').innerText = (karyawan||[]).length - hadir;
-  document.getElementById('tbody').innerHTML = dataRekap.length ? dataRekap.map(r=>`
-    <tr class="border-t"><td class="p-3">${r.tanggal}</td>
-    <td class="p-3 font-bold">${r.karyawan?.nama||'-'}<br><span class="text-gray-400 text-xs">${r.karyawan?.nip||''} • ${r.karyawan?.jabatan||''}</span></td>
-    <td class="p-3 text-green-600 font-bold">${r.jam_masuk ? r.jam_masuk.slice(0,5) : '-'}</td>
-    <td class="p-3 text-red-600 font-bold">${r.jam_pulang ? r.jam_pulang.slice(0,5) : '-'}</td>
-    <td class="p-3">${r.jarak_masuk ? Math.round(r.jarak_masuk)+' m' : '-'}</td>
-    <td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">${r.status||'Hadir'}</span></td></tr>`).join('') : '<tr><td colspan="6" class="p-4 text-center text-gray-400">Belum ada data absensi</td></tr>';
-}
-
-function exportExcel(){
-  if(!dataRekap.length) return alert('Belum ada data');
-  let csv = "Tanggal,NIP,Nama,Jabatan,Jam Masuk,Jam Pulang,Jarak,Status\n";
-  dataRekap.forEach(r=>{
-    csv += `${r.tanggal},${r.karyawan?.nip||''},${r.karyawan?.nama||''},${r.karyawan?.jabatan||''},${r.jam_masuk||''},${r.jam_pulang||''},${r.jarak_masuk||''},${r.status||''}\n`;
+function showTab(tab){
+  ['rekap','karyawan','setting'].forEach(t=>{
+    document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden', t!==tab);
+    document.getElementById('btnTab'+t.charAt(0).toUpperCase()+t.slice(1)).className = t===tab ? 'bg-[#0D47A1] text-white px-4 py-2 rounded-xl font-bold text-sm' : 'bg-white px-4 py-2 rounded-xl font-bold text-sm';
   });
-  let blob = new Blob([csv], {type:'text/csv'});
-  let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rekap-absensi.csv'; a.click();
+  if(tab==='karyawan') loadKaryawan();
+  if(tab==='setting') loadSetting();
 }
-load(); setInterval(load, 10000);
+async function loadSetting(){
+  const { data } = await supabaseClient.from('setting_kantor').select('*').eq('id',1).single();
+  if(data) setting=data;
+  document.getElementById('setNamaKantor').value=setting.nama_kantor||'';
+  document.getElementById('setJamMasuk').value=(setting.jam_masuk||'07:00:00').slice(0,5);
+  document.getElementById('setJamPulang').value=(setting.jam_pulang||'15:00:00').slice(0,5);
+  document.getElementById('setToleransi').value=setting.toleransi_menit||15;
+  document.getElementById('setLat').value=setting.lat_kantor||'';
+  document.getElementById('setLng').value=setting.lng_kantor||'';
+  document.getElementById('setRadius').value=setting.radius_meter||100;
+}
+async function simpanSetting(){
+  let update={
+    nama_kantor: document.getElementById('setNamaKantor').value,
+    jam_masuk: document.getElementById('setJamMasuk').value+":00",
+    jam_pulang: document.getElementById('setJamPulang').value+":00",
+    toleransi_menit: parseInt(document.getElementById('setToleransi').value),
+    lat_kantor: parseFloat(document.getElementById('setLat').value),
+    lng_kantor: parseFloat(document.getElementById('setLng').value),
+    radius_meter: parseInt(document.getElementById('setRadius').value)
+  };
+  const { error } = await supabaseClient.from('setting_kantor').update(update).eq('id',1);
+  if(error) return alert('Gagal: '+error.message);
+  alert('Pengaturan berhasil disimpan ✓ Berlaku untuk semua karyawan mulai besok / setelah refresh');
+}
+function pakaiLokasiSaya(){
+  if(!navigator.geolocation) return alert('GPS tidak didukung');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    document.getElementById('setLat').value=pos.coords.latitude;
+    document.getElementById('setLng').value=pos.coords.longitude;
+    alert('Lokasi kamu berhasil diambil: '+pos.coords.latitude+', '+pos.coords.longitude+' - Jangan lupa klik Simpan Pengaturan');
+  });
+}
+async function loadRekap(){
+  const { data: rekap } = await supabaseClient.from('absensi').select('*, karyawan(nama,nip,jabatan)').order('tanggal',{ascending:false}).order('jam_masuk',{ascending:false}).limit(200);
+  const { data: karyawan } = await supabaseClient.from('karyawan').select('*');
+  dataRekap=rekap||[]; listKaryawan=karyawan||[];
+  let filter=document.getElementById('filterTanggal').value;
+  let tampil=dataRekap;
+  if(filter) tampil=dataRekap.filter(r=>r.tanggal===filter);
+  document.getElementById('totalKaryawan').innerText=listKaryawan.length;
+  const today=new Date().toISOString().slice(0,10);
+  let hadir=dataRekap.filter(r=>r.tanggal===today).length;
+  document.getElementById('hadirHariIni').innerText=hadir;
+  document.getElementById('belumAbsen').innerText=listKaryawan.length-hadir;
+  // Hitung terlambat pakai setting
+  await loadSetting();
+  document.getElementById('tbody').innerHTML=tampil.length ? tampil.map(r=>{
+    let telat='-';
+    if(r.jam_masuk){
+      let [jh,jm]=setting.jam_masuk.split(':').map(Number);
+      let [ah,am]=r.jam_masuk.split(':').map(Number);
+      let t=(ah*60+am)-(jh*60+jm)-setting.toleransi_menit;
+      if(t>0) telat=t+' menit';
+      else telat='Tepat Waktu';
+    }
+    return `<tr class="border-t"><td class="p-3">${r.tanggal}</td><td class="p-3 font-bold">${r.karyawan?.nama}<br><span class="text-gray-400 text-xs">${r.karyawan?.nip}</span></td><td class="p-3">${r.karyawan?.jabatan||'-'}</td><td class="p-3 text-green-600 font-bold">${r.jam_masuk?r.jam_masuk.slice(0,5):'-'}</td><td class="p-3 text-red-600 font-bold">${r.jam_pulang?r.jam_pulang.slice(0,5):'-'}</td><td class="p-3 ${telat.includes('menit')?'text-red-600 font-bold':''}">${telat}</td><td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">${r.status}</span></td></tr>`;
+  }).join('') : '<tr><td colspan="7" class="p-4 text-center text-gray-400">Belum ada data</td></tr>';
+}
+async function loadKaryawan(){
+  const { data } = await supabaseClient.from('karyawan').select('*').order('nama');
+  listKaryawan=data||[];
+  document.getElementById('listKaryawan').innerHTML=listKaryawan.map(k=>`
+    <div class="flex justify-between items-center border rounded-xl p-3">
+      <div class="flex items-center gap-3"><img src="${k.foto||'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover bg-gray-100"><div><p class="font-bold">${k.nama}</p><p class="text-xs text-gray-500">${k.nip} • ${k.jabatan} • @${k.username} • ${k.role}</p></div></div>
+      <button onclick="hapusKaryawan(${k.id},'${k.nama}')" class="text-red-500 text-sm">Hapus</button>
+    </div>`).join('');
+}
+async function tambahKaryawan(){
+  let nama=document.getElementById('newNama').value.trim();
+  let nip=document.getElementById('newNip').value.trim();
+  let jabatan=document.getElementById('newJabatan').value.trim();
+  let username=document.getElementById('newUsername').value.trim();
+  let password=document.getElementById('newPassword').value.trim();
+  let role=document.getElementById('newRole').value;
+  if(!nama||!nip||!username||!password) return alert('Isi semua field dulu!');
+  const { error } = await supabaseClient.from('karyawan').insert({nama,nip,jabatan,username,password,role});
+  if(error) return alert('Gagal: '+error.message);
+  alert('Karyawan berhasil ditambah ✓ Username: '+username);
+  ['newNama','newNip','newJabatan','newUsername','newPassword'].forEach(id=>document.getElementById(id).value='');
+  loadKaryawan(); loadRekap();
+}
+async function hapusKaryawan(id,nama){
+  if(!confirm('Hapus karyawan '+nama+' ?')) return;
+  await supabaseClient.from('karyawan').delete().eq('id',id);
+  alert('Dihapus'); loadKaryawan();
+}
+function downloadExcel(){
+  if(!dataRekap.length) return alert('Belum ada data');
+  let rows = dataRekap.map(r=>{
+    let telat='-';
+    if(r.jam_masuk){
+      let [jh,jm]=setting.jam_masuk.split(':').map(Number);
+      let [ah,am]=r.jam_masuk.split(':').map(Number);
+      let t=(ah*60+am)-(jh*60+jm)-setting.toleransi_menit;
+      if(t>0) telat=t+' menit'; else telat='Tepat Waktu';
+    }
+    return { Tanggal: r.tanggal, NIP: r.karyawan?.nip, Nama: r.karyawan?.nama, Jabatan: r.karyawan?.jabatan, 'Jam Masuk': r.jam_masuk, 'Jam Pulang': r.jam_pulang, Terlambat: telat, Status: r.status, 'Jarak (m)': r.jarak_masuk };
+  });
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols']=[{wch:12},{wch:12},{wch:20},{wch:15},{wch:12},{wch:12},{wch:15},{wch:10},{wch:10}];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi");
+  XLSX.writeFile(wb, "Rekap-Absensi-"+new Date().toISOString().slice(0,10)+".xlsx");
+}
+function logout(){ localStorage.removeItem('user_login'); location.href='login.html'; }
+loadRekap(); setInterval(loadRekap,15000);
 </script>
 </body>
 </html>
