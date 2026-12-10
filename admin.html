@@ -81,6 +81,27 @@
       <h3 class="font-bold">Daftar Karyawan</h3>
       <div id="listKaryawan" class="mt-3 space-y-2"></div>
     </div>
+
+    <!-- POPUP EDIT KARYAWAN -->
+    <div id="modalEdit" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-2xl p-5 w-full max-w-md">
+        <h3 class="font-bold text-lg">✏️ Edit Karyawan</h3>
+        <div class="space-y-2 mt-3">
+          <input id="editNama" placeholder="Nama Lengkap" class="w-full border rounded-xl p-3">
+          <input id="editNip" placeholder="ID Karyawan" class="w-full border rounded-xl p-3">
+          <select id="editJabatan" class="w-full border rounded-xl p-3">
+            <option value="Lurah">Lurah</option><option value="Carik">Carik</option><option value="Ulu-ulu">Ulu-ulu</option><option value="Jagabaya">Jagabaya</option><option value="Kamituwa">Kamituwa</option><option value="Danarta">Danarta</option><option value="Palakta">Palakta</option><option value="Dukuh">Dukuh</option><option value="Staff">Staff</option><option value="Admin">Admin</option>
+          </select>
+          <input id="editUsername" placeholder="Username login" class="w-full border rounded-xl p-3">
+          <input id="editPassword" placeholder="Password Baru (kosongkan kalau tidak mau ganti)" class="w-full border rounded-xl p-3">
+          <select id="editRole" class="w-full border rounded-xl p-3"><option value="karyawan">Karyawan</option><option value="admin">Admin</option></select>
+        </div>
+        <div class="flex gap-2 mt-4">
+          <button onclick="tutupEdit()" class="flex-1 bg-gray-100 font-bold py-3 rounded-xl">Batal</button>
+          <button onclick="simpanEdit()" class="flex-1 bg-[#0D47A1] text-white font-bold py-3 rounded-xl">Simpan Perubahan</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ============ TAB PENGATURAN - PICKUP MAPS ============ -->
@@ -125,6 +146,7 @@ let user = JSON.parse(localStorage.getItem('user_login')||'null');
 if(!user || user.role!=='admin'){ alert('Hanya admin'); location.href='login.html'; }
 document.getElementById('adminNama').innerText = 'Halo, '+user.nama+' • Admin';
 let dataRekap=[], listKaryawan=[], setting={};
+let editId = null;
 
 function showTab(tab){
   ['rekap','karyawan','setting'].forEach(t=>{
@@ -200,14 +222,18 @@ function downloadExcel(){
   XLSX.writeFile(wb, namaFile);
 }
 
-// --- KARYAWAN ---
+// --- KARYAWAN : TAMBAH + EDIT + RESET + HAPUS ---
 async function loadKaryawan(){
   const { data } = await supabaseClient.from('karyawan').select('*').order('nama');
   listKaryawan=data||[];
   document.getElementById('listKaryawan').innerHTML=listKaryawan.map(k=>`
-    <div class="flex justify-between items-center border rounded-xl p-3">
+    <div class="flex justify-between items-center border rounded-xl p-3 flex-wrap gap-2">
       <div class="flex items-center gap-3"><img src="${k.foto||'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover bg-gray-100"><div><p class="font-bold">${k.nama}</p><p class="text-xs text-gray-500">ID: ${k.nip} • ${k.jabatan} • @${k.username} • ${k.role}</p></div></div>
-      <button onclick="hapusKaryawan(${k.id},'${k.nama}')" class="text-red-500 text-sm">Hapus</button>
+      <div class="flex gap-1 flex-wrap">
+        <button onclick="bukaEdit(${k.id})" class="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg text-sm font-bold">✏️ Edit</button>
+        <button onclick="resetPassword(${k.id},'${k.nama}')" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-lg text-sm font-bold">🔑 Reset Pw</button>
+        <button onclick="hapusKaryawan(${k.id},'${k.nama}')" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg text-sm font-bold">Hapus</button>
+      </div>
     </div>`).join('');
 }
 async function tambahKaryawan(){
@@ -224,6 +250,42 @@ async function tambahKaryawan(){
   ['newNama','newNip','newUsername','newPassword'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('newJabatan').value='';
   loadKaryawan(); loadRekap();
+}
+function bukaEdit(id){
+  let k = listKaryawan.find(x=>x.id===id);
+  if(!k) return;
+  editId = id;
+  document.getElementById('editNama').value = k.nama;
+  document.getElementById('editNip').value = k.nip;
+  document.getElementById('editJabatan').value = k.jabatan;
+  document.getElementById('editUsername').value = k.username;
+  document.getElementById('editPassword').value = '';
+  document.getElementById('editRole').value = k.role;
+  document.getElementById('modalEdit').classList.remove('hidden');
+}
+function tutupEdit(){ document.getElementById('modalEdit').classList.add('hidden'); editId=null; }
+async function simpanEdit(){
+  let update = {
+    nama: document.getElementById('editNama').value.trim(),
+    nip: document.getElementById('editNip').value.trim(),
+    jabatan: document.getElementById('editJabatan').value,
+    username: document.getElementById('editUsername').value.trim(),
+    role: document.getElementById('editRole').value
+  };
+  let pwBaru = document.getElementById('editPassword').value.trim();
+  if(pwBaru) update.password = pwBaru;
+  if(!update.nama || !update.nip || !update.username) return alert('Nama, ID, Username wajib diisi!');
+  const { error } = await supabaseClient.from('karyawan').update(update).eq('id', editId);
+  if(error) return alert('Gagal: '+error.message);
+  alert('Karyawan berhasil diupdate ✓');
+  tutupEdit(); loadKaryawan();
+}
+async function resetPassword(id, nama){
+  let pw = prompt('Reset password untuk '+nama+'\nMasukkan password baru:');
+  if(!pw) return;
+  const { error } = await supabaseClient.from('karyawan').update({ password: pw }).eq('id', id);
+  if(error) return alert('Gagal: '+error.message);
+  alert('Password '+nama+' berhasil direset jadi: '+pw+'\nKasih tau ke karyawan-nya ya.');
 }
 async function hapusKaryawan(id,nama){
   if(!confirm('Hapus karyawan '+nama+' ?')) return;
