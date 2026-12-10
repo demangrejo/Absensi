@@ -21,8 +21,8 @@
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl shrink-0 overflow-hidden"><img id="fotoHeader" src="https://via.placeholder.com/40" class="w-full h-full object-cover"></div>
       <div>
-        <h1 class="font-black text-[17px] md:text-[22px] leading-tight"> Kalurahan Demangrejo</h1>
-        <p class="text-blue-200 text-[11px] md:text-xs">Kapanewon Sentolo • Kabupaten Kulon Progo • Yogyakarta</p>
+        <h1 class="font-black text-[17px] md:text-[22px] leading-tight">ABSENSI KALURAHAN DEMANGREJO</h1>
+        <p class="text-blue-200 text-[11px] md:text-xs">Kapanewon Temon • Kabupaten Kulon Progo • Yogyakarta</p>
       </div>
     </div>
     <div class="flex gap-2 shrink-0">
@@ -93,18 +93,22 @@
   </div>
 </div>
 
-<!-- ===== POPUP PENGATURAN PROFIL ===== -->
+<!-- ===== POPUP PROFIL - PICKUP DARI FOLDER ===== -->
 <div id="modalProfil" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
   <div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto">
     <h3 class="font-black text-lg">👤 Pengaturan Profil Saya</h3>
-    <p class="text-xs text-gray-500">Ganti nama, foto, username & password kamu sendiri.</p>
+    <p class="text-xs text-gray-500">Ganti foto langsung dari Galeri / Folder HP kamu.</p>
     <div class="text-center mt-3">
       <img id="previewFoto" src="https://via.placeholder.com/100" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-blue-100">
-      <p class="text-xs text-gray-400 mt-1">Foto Profil</p>
+      <!-- TOMBOL PICKUP FOTO -->
+      <label class="inline-block mt-2 bg-[#0D47A1] text-white font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">📸 Pilih Foto dari Galeri / Folder
+        <input type="file" id="inputFoto" accept="image/*" class="hidden" onchange="previewFotoBaru(event)">
+      </label>
+      <p id="infoFoto" class="text-[11px] text-gray-400 mt-1">Format: JPG / PNG • Max 2 MB • Otomatis dikecilin biar gak berat</p>
+      <button onclick="hapusFoto()" class="text-red-500 text-xs font-bold mt-1">Hapus Foto (Balik ke Default)</button>
     </div>
     <div class="space-y-2 mt-3">
       <div><label class="text-xs font-bold">Nama Lengkap</label><input id="profilNama" class="w-full border rounded-xl p-3 mt-1"></div>
-      <div><label class="text-xs font-bold">Foto Profil (Link Foto / URL)</label><input id="profilFoto" placeholder="https://... / kosongkan kalau tidak ganti" class="w-full border rounded-xl p-3 mt-1" oninput="document.getElementById('previewFoto').src=this.value||'https://via.placeholder.com/100'"></div>
       <div class="grid grid-cols-2 gap-2">
         <div><label class="text-xs font-bold">ID Karyawan</label><input id="profilNip" disabled class="w-full border rounded-xl p-3 mt-1 bg-gray-100"></div>
         <div><label class="text-xs font-bold">Jabatan</label><input id="profilJabatan" disabled class="w-full border rounded-xl p-3 mt-1 bg-gray-100"></div>
@@ -117,7 +121,6 @@
       <button onclick="tutupProfil()" class="flex-1 bg-gray-100 font-bold py-3 rounded-xl">Batal</button>
       <button onclick="simpanProfil()" class="flex-1 bg-[#0D47A1] text-white font-bold py-3 rounded-xl">Simpan Profil</button>
     </div>
-    <p class="text-center text-[11px] text-gray-400 mt-2">ID, Jabatan & Role hanya bisa diubah oleh Admin.</p>
   </div>
 </div>
 
@@ -134,37 +137,71 @@ if(user.foto) document.getElementById('fotoHeader').src = user.foto;
 
 let setting = { jam_masuk:'07:00:00', jam_pulang:'15:00:00', toleransi_menit:15, lat_kantor:-7.8893, lng_kantor:110.2042, radius_meter:100, nama_kantor:'Kalurahan Demangrejo' };
 let jarak = 999999; let dataHariIni = null; let hitungMundur = 5;
+let fotoBaruBase64 = null; // Foto yang baru dipilih dari folder
 
-// ===== PROFIL =====
+// ===== PROFIL - PICKUP DARI FOLDER =====
 function bukaProfil(){
+  fotoBaruBase64 = null;
+  document.getElementById('inputFoto').value = '';
   document.getElementById('profilNama').value = user.nama || '';
-  document.getElementById('profilFoto').value = user.foto || '';
   document.getElementById('profilNip').value = user.nip || '';
   document.getElementById('profilJabatan').value = user.jabatan || '';
   document.getElementById('profilUsername').value = user.username || '';
   document.getElementById('profilPassword').value = '';
   document.getElementById('profilRole').value = user.role || 'karyawan';
   document.getElementById('previewFoto').src = user.foto || 'https://via.placeholder.com/100';
+  document.getElementById('infoFoto').innerText = 'Format: JPG / PNG • Max 2 MB • Otomatis dikecilin biar gak berat';
   document.getElementById('modalProfil').classList.remove('hidden');
 }
 function tutupProfil(){ document.getElementById('modalProfil').classList.add('hidden'); }
+
+function previewFotoBaru(event){
+  let file = event.target.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')) return alert('Pilih file gambar ya!');
+  if(file.size > 2*1024*1024) return alert('Foto kegedean! Max 2 MB. Pilih foto yang lebih kecil ya.');
+  // Baca file dari folder, kecilin otomatis biar gak berat di database
+  let reader = new FileReader();
+  reader.onload = function(e){
+    let img = new Image();
+    img.onload = function(){
+      let canvas = document.createElement('canvas');
+      let max = 400; // Max 400px
+      let w = img.width, h = img.height;
+      if(w > h){ if(w > max){ h = h*max/w; w = max; } } else { if(h > max){ w = w*max/h; h = max; } }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      fotoBaruBase64 = canvas.toDataURL('image/jpeg', 0.8); // Jadi JPG 80%
+      document.getElementById('previewFoto').src = fotoBaruBase64;
+      document.getElementById('infoFoto').innerText = '✅ Foto baru dipilih! Klik Simpan Profil untuk menyimpan.';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function hapusFoto(){
+  fotoBaruBase64 = '';
+  document.getElementById('previewFoto').src = 'https://via.placeholder.com/100';
+  document.getElementById('inputFoto').value = '';
+  document.getElementById('infoFoto').innerText = 'Foto akan dihapus kalau klik Simpan Profil.';
+}
 async function simpanProfil(){
   let update = {
     nama: document.getElementById('profilNama').value.trim(),
-    username: document.getElementById('profilUsername').value.trim(),
-    foto: document.getElementById('profilFoto').value.trim()
+    username: document.getElementById('profilUsername').value.trim()
   };
+  // Kalau ada foto baru dari folder, baru update foto-nya
+  if(fotoBaruBase64 !== null) update.foto = fotoBaruBase64;
   let pw = document.getElementById('profilPassword').value.trim();
   if(pw) update.password = pw;
   if(!update.nama || !update.username) return alert('Nama & Username wajib diisi!');
   const { error } = await supabaseClient.from('karyawan').update(update).eq('id', user.id);
   if(error) return alert('Gagal simpan profil: '+error.message);
-  // Update data login di HP biar langsung berubah tanpa login ulang
   user = { ...user, ...update };
   if(pw) user.password = pw;
   localStorage.setItem('user_login', JSON.stringify(user));
   document.getElementById('namaUser').innerText = user.nama;
-  if(user.foto) document.getElementById('fotoHeader').src = user.foto;
+  document.getElementById('fotoHeader').src = user.foto || 'https://via.placeholder.com/40';
   alert('Profil berhasil disimpan ✓');
   tutupProfil();
 }
