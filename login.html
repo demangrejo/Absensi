@@ -6,64 +6,67 @@
 <title>Login - Absensi Kalurahan Demangrejo</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+@keyframes loadingBar{0%{width:0%}100%{width:100%}}
+.bar-loading{animation:loadingBar 1.8s ease forwards}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{animation:spin 0.8s linear infinite}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.fade-in{animation:fadeIn 0.5s ease}
+</style>
 </head>
 <body class="bg-[#EAF0F7] min-h-screen flex items-center justify-center p-4">
-<div class="w-full max-w-md">
 
-  <!-- HEADER -->
+<!-- ===== LOADING PAGE AWAL ===== -->
+<div id="loadingPage" class="fixed inset-0 bg-[#0D47A1] flex flex-col items-center justify-center z-50 text-white p-4">
+  <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center text-4xl shadow-lg">🏛️</div>
+  <h1 class="font-black text-[20px] md:text-[26px] text-center leading-tight mt-4">UJI COBA</h1>
+  <h1 class="font-black text-[20px] md:text-[26px] text-center leading-tight mt-4">ABSENSI KALURAHAN DEMANGREJO</h1>
+  <p class="text-blue-200 text-xs md:text-sm mt-1">Kapanewon Sentolo • Kabupaten Kulon Progo</p>
+  <div class="w-48 h-2.5 bg-white/20 rounded-full mt-6 overflow-hidden"><div class="h-2.5 bg-white rounded-full bar-loading"></div></div>
+  <p id="teksLoading" class="text-xs md:text-sm text-blue-100 mt-3">Memuat aplikasi...</p>
+</div>
+
+<!-- ===== LOADING SAAT KLIK MASUK ===== -->
+<div id="loadingLogin" class="hidden fixed inset-0 bg-black/60 flex flex-col items-center justify-center z-50 text-white p-4">
+  <div class="w-14 h-14 border-4 border-white/30 border-t-white rounded-full spinner"></div>
+  <p class="font-bold mt-4">Sedang Masuk...</p>
+  <p class="text-xs text-white/70">Mengecek username & password...</p>
+</div>
+
+<div id="kontenLogin" class="w-full max-w-md hidden">
   <div class="text-center mb-4">
     <div class="w-16 h-16 bg-[#0D47A1] rounded-full flex items-center justify-center text-3xl mx-auto shadow">🏛️</div>
-    <h1 class="font-black text-[20px] md:text-[24px] leading-tight mt-3 text-[#0D47A1]">UJI COBA ABSENSI</h1>
-    <h1 class="font-black text-[20px] md:text-[24px] leading-tight mt-3 text-[#0D50A1]">Kalurahan Demangrejo</h1>
+    <h1 class="font-black text-[20px] md:text-[24px] leading-tight mt-3 text-[#0D47A1]">ABSENSI KALURAHAN DEMANGREJO</h1>
     <p class="text-gray-500 text-xs md:text-sm">Kapanewon Sentolo • Kabupaten Kulon Progo</p>
   </div>
 
-  <!-- CARD LOGIN -->
-  <div class="bg-white rounded-3xl p-5 md:p-6 shadow">
-    <h2 class="font-black text-lg text-center">Selamat Datang </h2>
+  <div class="bg-white rounded-3xl p-5 md:p-6 shadow fade-in">
+    <h2 class="font-black text-lg text-center">Selamat Datang</h2>
     <p class="text-center text-xs text-gray-500">Silahkan login untuk absen</p>
-
-    <!-- PILIH TAB -->
     <div class="grid grid-cols-2 gap-2 mt-4 bg-gray-100 p-1 rounded-2xl">
       <button id="tabKaryawanBtn" onclick="pilihTab('karyawan')" class="bg-white font-bold py-2.5 rounded-xl text-sm shadow">👤 Karyawan</button>
       <button id="tabAdminBtn" onclick="pilihTab('admin')" class="font-bold py-2.5 rounded-xl text-sm text-gray-500">🛡️ Admin</button>
     </div>
     <p id="labelTab" class="text-center text-xs font-bold text-[#0D47A1] mt-2">Login sebagai Karyawan</p>
-
     <div class="space-y-3 mt-4">
-      <div>
-        <label class="text-xs font-bold">Username</label>
-        <input id="username" placeholder="Masukkan username" class="w-full border rounded-xl p-3 mt-1" autocomplete="username">
-      </div>
-
-      <!-- PASSWORD + MATA -->
+      <div><label class="text-xs font-bold">Username</label><input id="username" placeholder="Masukkan username" class="w-full border rounded-xl p-3 mt-1" autocomplete="username"></div>
       <div>
         <label class="text-xs font-bold">Password</label>
         <div class="relative mt-1">
           <input id="password" type="password" placeholder="Masukkan password" class="w-full border rounded-xl p-3 pr-12" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
-          <button type="button" onclick="toggleMata()" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-gray-100 rounded-lg text-lg" title="Lihat / Sembunyikan Password">
-            <span id="iconMata">👁️</span>
-          </button>
+          <button type="button" onclick="toggleMata()" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center bg-gray-100 rounded-lg text-lg"><span id="iconMata">👁️</span></button>
         </div>
-        <label class="flex items-center gap-2 mt-2 text-xs text-gray-500 cursor-pointer select-none">
-          <input type="checkbox" id="cekLihatPw" onchange="toggleMataCheckbox(this.checked)" class="w-4 h-4"> Tampilkan password
-        </label>
+        <label class="flex items-center gap-2 mt-2 text-xs text-gray-500 cursor-pointer"><input type="checkbox" id="cekLihatPw" onchange="toggleMataCheckbox(this.checked)" class="w-4 h-4"> Tampilkan password</label>
       </div>
-
       <button onclick="login()" id="btnLogin" class="w-full bg-[#0D47A1] text-white font-black py-3.5 rounded-xl text-base">Masuk →</button>
       <p id="pesanError" class="hidden text-center text-sm font-bold text-red-600 bg-red-50 py-2 rounded-xl"></p>
-
-      <!-- KETERANGAN DI BAWAH TOMBOL MASUK -->
       <div class="text-center space-y-1 pt-1">
         <p class="text-xs md:text-sm text-gray-600">Lupa <b>Username / Password?</b><br>Silahkan hubungi <b class="text-[#0D47A1]">Admin</b> untuk reset.</p>
-        <div class="bg-amber-50 border border-amber-100 rounded-xl py-2 px-3 mt-2">
-          <p class="text-[11px] md:text-xs font-bold text-amber-700">⚠️ Aplikasi ini masih dalam tahap UJI COBA</p>
-          <p class="text-[11px] text-amber-600">Jika ada kendala / error, segera laporkan ke Admin.</p>
-        </div>
+        <div class="bg-amber-50 border border-amber-100 rounded-xl py-2 px-3 mt-2"><p class="text-[11px] md:text-xs font-bold text-amber-700">⚠️ Aplikasi ini masih dalam tahap UJI COBA</p><p class="text-[11px] text-amber-600">Jika ada kendala / error, segera laporkan ke Admin.</p></div>
       </div>
     </div>
   </div>
-
   <p class="text-center text-[11px] text-gray-400 mt-3">© 2026 Kalurahan Demangrejo • Versi Uji Coba 1.0</p>
 </div>
 
@@ -72,67 +75,53 @@ const SUPABASE_URL = "https://rgvmaukbtaodnnsnjikl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wmy0Yuvhfkr8LepiwlU0tA_J6jLH0wa";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let tabAktif = 'karyawan';
+// ===== LOADING PAGE AWAL - HILANG SETELAH 2 DETIK =====
+let teks = ['Memuat aplikasi...','Mengecek koneksi...','Siap! Selamat datang...'];
+let i = 0;
+let intervalTeks = setInterval(()=>{ i++; if(i < teks.length) document.getElementById('teksLoading').innerText = teks[i]; }, 600);
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    clearInterval(intervalTeks);
+    document.getElementById('loadingPage').style.display='none';
+    document.getElementById('kontenLogin').classList.remove('hidden');
+  }, 2000);
+});
 
+let tabAktif = 'karyawan';
 function pilihTab(tab){
   tabAktif = tab;
   document.getElementById('tabKaryawanBtn').className = tab==='karyawan' ? 'bg-white font-bold py-2.5 rounded-xl text-sm shadow' : 'font-bold py-2.5 rounded-xl text-sm text-gray-500';
   document.getElementById('tabAdminBtn').className = tab==='admin' ? 'bg-white font-bold py-2.5 rounded-xl text-sm shadow' : 'font-bold py-2.5 rounded-xl text-sm text-gray-500';
   document.getElementById('labelTab').innerText = tab==='admin' ? 'Login sebagai Admin' : 'Login sebagai Karyawan';
 }
-
-// ===== LIHAT PASSWORD - TANDA MATA =====
 function toggleMata(){
-  let input = document.getElementById('password');
-  let icon = document.getElementById('iconMata');
-  let cek = document.getElementById('cekLihatPw');
-  if(input.type === 'password'){
-    input.type = 'text';
-    icon.innerText = '🙈';
-    cek.checked = true;
-  } else {
-    input.type = 'password';
-    icon.innerText = '👁️';
-    cek.checked = false;
-  }
+  let input = document.getElementById('password'); let icon = document.getElementById('iconMata'); let cek = document.getElementById('cekLihatPw');
+  if(input.type === 'password'){ input.type = 'text'; icon.innerText = '🙈'; cek.checked = true; }
+  else { input.type = 'password'; icon.innerText = '👁️'; cek.checked = false; }
 }
 function toggleMataCheckbox(lihat){
-  let input = document.getElementById('password');
-  let icon = document.getElementById('iconMata');
-  if(lihat){ input.type='text'; icon.innerText='🙈'; }
-  else { input.type='password'; icon.innerText='👁️'; }
+  let input = document.getElementById('password'); let icon = document.getElementById('iconMata');
+  if(lihat){ input.type='text'; icon.innerText='🙈'; } else { input.type='password'; icon.innerText='👁️'; }
 }
-
 async function login(){
   let username = document.getElementById('username').value.trim();
   let password = document.getElementById('password').value.trim();
   let pesan = document.getElementById('pesanError');
-  let btn = document.getElementById('btnLogin');
-  if(!username || !password){
-    pesan.classList.remove('hidden');
-    pesan.innerText = 'Username & Password wajib diisi!';
-    return;
-  }
-  btn.innerText = 'Mengecek...'; btn.disabled = true;
+  if(!username || !password){ pesan.classList.remove('hidden'); pesan.innerText = 'Username & Password wajib diisi!'; return; }
+  // TAMPILIN LOADING LOGIN
+  document.getElementById('loadingLogin').classList.remove('hidden');
   pesan.classList.add('hidden');
   const { data, error } = await supabaseClient.from('karyawan').select('*').eq('username', username).eq('password', password).maybeSingle();
-  btn.innerText = 'Masuk →'; btn.disabled = false;
-  if(error || !data){
-    pesan.classList.remove('hidden');
-    pesan.innerText = 'Username / Password salah! Cek lagi atau hubungi Admin.';
-    return;
-  }
-  if(tabAktif==='admin' && data.role!=='admin'){
-    pesan.classList.remove('hidden');
-    pesan.innerText = 'Akun ini bukan Admin! Pindah ke tab Karyawan.';
-    return;
-  }
-  if(tabAktif==='karyawan' && data.role==='admin'){
-    // Kalau admin login di tab karyawan, tetap boleh masuk ke dashboard karyawan
-  }
+  // Kasih jeda dikit biar loading-nya keliatan, gak kedip
+  await new Promise(r=>setTimeout(r, 800));
+  document.getElementById('loadingLogin').classList.add('hidden');
+  if(error || !data){ pesan.classList.remove('hidden'); pesan.innerText = 'Username / Password salah! Cek lagi atau hubungi Admin.'; return; }
+  if(tabAktif==='admin' && data.role!=='admin'){ pesan.classList.remove('hidden'); pesan.innerText = 'Akun ini bukan Admin! Pindah ke tab Karyawan.'; return; }
   localStorage.setItem('user_login', JSON.stringify(data));
-  if(data.role==='admin'){ location.href='admin.html'; }
-  else { location.href='index.html'; }
+  // Loading pindah halaman
+  document.getElementById('loadingLogin').classList.remove('hidden');
+  document.querySelector('#loadingLogin p').innerText = 'Login Berhasil! Membuka halaman...';
+  setTimeout(()=>{ if(data.role==='admin'){ location.href='admin.html'; } else { location.href='index.html'; } }, 800);
 }
 </script>
 </body>
