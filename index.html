@@ -11,7 +11,6 @@
 @keyframes pulse-hijau{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
 .anim-luar{animation:pulse-merah 1s infinite;color:#DC2626}
 .anim-dalam{animation:pulse-hijau 1.5s infinite;color:#16A34A}
-@keyframes jalan{0%{width:0%}100%{width:100%}}
 .bar-gerak{transition:width 0.8s ease, background-color 0.5s}
 </style>
 </head>
@@ -20,18 +19,20 @@
 <div class="bg-[#0D47A1] text-white px-4 py-3 sticky top-0 z-20 shadow">
   <div class="max-w-6xl mx-auto flex justify-between items-center gap-3">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl shrink-0">🏛️</div>
+      <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-xl shrink-0 overflow-hidden"><img id="fotoHeader" src="https://via.placeholder.com/40" class="w-full h-full object-cover"></div>
       <div>
-        <h1 class="font-black text-[17px] md:text-[22px] leading-tight">Kalurahan Demangrejo</h1>
+        <h1 class="font-black text-[17px] md:text-[22px] leading-tight"> Kalurahan Demangrejo</h1>
         <p class="text-blue-200 text-[11px] md:text-xs">Kapanewon Sentolo • Kabupaten Kulon Progo • Yogyakarta</p>
       </div>
     </div>
-    <button onclick="logout()" class="bg-white/20 px-3 py-2 rounded-xl text-xs font-bold shrink-0">Keluar</button>
+    <div class="flex gap-2 shrink-0">
+      <button onclick="bukaProfil()" class="bg-white text-[#0D47A1] px-3 py-2 rounded-xl text-xs font-black">👤 Profil</button>
+      <button onclick="logout()" class="bg-white/20 px-3 py-2 rounded-xl text-xs font-bold">Keluar</button>
+    </div>
   </div>
 </div>
 
 <div class="max-w-6xl mx-auto p-3 md:p-5">
-  <!-- JAM - SUDAH DIKECILIN -->
   <div class="bg-white rounded-3xl p-4 md:p-5 shadow-sm text-center">
     <p id="hariBesar" class="font-black text-[#0D47A1] text-[18px] md:text-[22px] leading-none uppercase">KAMIS</p>
     <p id="tanggalBesar" class="text-gray-500 font-bold text-[13px] md:text-[15px] mt-1">11 Desember 2026</p>
@@ -44,7 +45,6 @@
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4 items-start">
-    <!-- PETA -->
     <div class="bg-white rounded-3xl p-3 md:p-4 shadow-sm">
       <div class="flex justify-between items-center px-1 pb-2">
         <h2 class="font-bold">📍 Lokasi Kantor</h2>
@@ -55,8 +55,6 @@
         <div class="absolute top-2 left-2 bg-white shadow px-3 py-1.5 rounded-full text-xs font-bold">📍 <span id="namaKantorLabel2">Kalurahan Demangrejo</span></div>
         <div class="absolute bottom-2 right-2 bg-[#0D47A1] text-white px-3 py-1.5 rounded-full text-xs font-bold">Radius: <span id="radiusLabel2">100 m</span></div>
       </div>
-
-      <!-- JARAK + ANIMASI -->
       <div class="mt-3 bg-gray-50 rounded-2xl p-3">
         <div class="flex justify-between items-center">
           <p class="text-[11px] font-bold text-gray-500">JARAK KAMU KE KANTOR • LIVE</p>
@@ -64,21 +62,15 @@
         </div>
         <p id="jarakText" class="font-black text-[32px] md:text-[36px] leading-none mt-1">- m</p>
         <p id="zonaText" class="font-bold text-sm mt-1">Menunggu GPS...</p>
-        <!-- BAR JARAK -->
-        <div class="w-full bg-gray-200 rounded-full h-3 mt-2 overflow-hidden">
-          <div id="barJarak" class="bar-gerak h-3 rounded-full bg-red-500" style="width:100%"></div>
-        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3 mt-2 overflow-hidden"><div id="barJarak" class="bar-gerak h-3 rounded-full bg-red-500" style="width:100%"></div></div>
         <div class="flex justify-between text-[11px] text-gray-400 mt-1"><span>0 m (Di Kantor)</span><span id="labelRadiusBar">Radius 100 m</span></div>
       </div>
-
       <div class="flex gap-2 mt-3">
         <button onclick="cekLokasi(true)" class="flex-1 bg-[#0D47A1] text-white font-bold py-2.5 rounded-xl text-sm">🔄 Refresh GPS Sekarang</button>
         <a id="bukaGoogleMaps" href="https://www.google.com/maps/search/?api=1&query=Kalurahan+Demangrejo" target="_blank" class="flex-1 text-center bg-gray-100 font-bold py-2.5 rounded-xl text-sm">Buka di Google Maps ↗</a>
       </div>
-      <p class="text-center text-[11px] text-gray-400 mt-2">Titik merah di peta = titik yang di-setting Admin di Pengaturan. GPS kamu update otomatis tiap 5 detik.</p>
     </div>
 
-    <!-- REKAP -->
     <div class="space-y-4">
       <div class="bg-white rounded-3xl p-4 md:p-5 shadow-sm">
         <h2 class="font-bold">🕐 Rekap Hari Ini</h2>
@@ -101,6 +93,34 @@
   </div>
 </div>
 
+<!-- ===== POPUP PENGATURAN PROFIL ===== -->
+<div id="modalProfil" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[90vh] overflow-y-auto">
+    <h3 class="font-black text-lg">👤 Pengaturan Profil Saya</h3>
+    <p class="text-xs text-gray-500">Ganti nama, foto, username & password kamu sendiri.</p>
+    <div class="text-center mt-3">
+      <img id="previewFoto" src="https://via.placeholder.com/100" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-blue-100">
+      <p class="text-xs text-gray-400 mt-1">Foto Profil</p>
+    </div>
+    <div class="space-y-2 mt-3">
+      <div><label class="text-xs font-bold">Nama Lengkap</label><input id="profilNama" class="w-full border rounded-xl p-3 mt-1"></div>
+      <div><label class="text-xs font-bold">Foto Profil (Link Foto / URL)</label><input id="profilFoto" placeholder="https://... / kosongkan kalau tidak ganti" class="w-full border rounded-xl p-3 mt-1" oninput="document.getElementById('previewFoto').src=this.value||'https://via.placeholder.com/100'"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="text-xs font-bold">ID Karyawan</label><input id="profilNip" disabled class="w-full border rounded-xl p-3 mt-1 bg-gray-100"></div>
+        <div><label class="text-xs font-bold">Jabatan</label><input id="profilJabatan" disabled class="w-full border rounded-xl p-3 mt-1 bg-gray-100"></div>
+      </div>
+      <div><label class="text-xs font-bold">Username Login</label><input id="profilUsername" class="w-full border rounded-xl p-3 mt-1"></div>
+      <div><label class="text-xs font-bold">Password Baru (kosongkan kalau tidak mau ganti)</label><input id="profilPassword" placeholder="Password baru..." class="w-full border rounded-xl p-3 mt-1"></div>
+      <div><label class="text-xs font-bold">Role</label><input id="profilRole" disabled class="w-full border rounded-xl p-3 mt-1 bg-gray-100"></div>
+    </div>
+    <div class="flex gap-2 mt-4">
+      <button onclick="tutupProfil()" class="flex-1 bg-gray-100 font-bold py-3 rounded-xl">Batal</button>
+      <button onclick="simpanProfil()" class="flex-1 bg-[#0D47A1] text-white font-bold py-3 rounded-xl">Simpan Profil</button>
+    </div>
+    <p class="text-center text-[11px] text-gray-400 mt-2">ID, Jabatan & Role hanya bisa diubah oleh Admin.</p>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = "https://rgvmaukbtaodnnsnjikl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wmy0Yuvhfkr8LepiwlU0tA_J6jLH0wa";
@@ -110,9 +130,44 @@ let user = JSON.parse(localStorage.getItem('user_login')||'null');
 if(!user){ location.href='login.html'; }
 document.getElementById('namaUser').innerText = user.nama;
 document.getElementById('jabatanUser').innerText = user.jabatan || 'Staff';
+if(user.foto) document.getElementById('fotoHeader').src = user.foto;
 
 let setting = { jam_masuk:'07:00:00', jam_pulang:'15:00:00', toleransi_menit:15, lat_kantor:-7.8893, lng_kantor:110.2042, radius_meter:100, nama_kantor:'Kalurahan Demangrejo' };
 let jarak = 999999; let dataHariIni = null; let hitungMundur = 5;
+
+// ===== PROFIL =====
+function bukaProfil(){
+  document.getElementById('profilNama').value = user.nama || '';
+  document.getElementById('profilFoto').value = user.foto || '';
+  document.getElementById('profilNip').value = user.nip || '';
+  document.getElementById('profilJabatan').value = user.jabatan || '';
+  document.getElementById('profilUsername').value = user.username || '';
+  document.getElementById('profilPassword').value = '';
+  document.getElementById('profilRole').value = user.role || 'karyawan';
+  document.getElementById('previewFoto').src = user.foto || 'https://via.placeholder.com/100';
+  document.getElementById('modalProfil').classList.remove('hidden');
+}
+function tutupProfil(){ document.getElementById('modalProfil').classList.add('hidden'); }
+async function simpanProfil(){
+  let update = {
+    nama: document.getElementById('profilNama').value.trim(),
+    username: document.getElementById('profilUsername').value.trim(),
+    foto: document.getElementById('profilFoto').value.trim()
+  };
+  let pw = document.getElementById('profilPassword').value.trim();
+  if(pw) update.password = pw;
+  if(!update.nama || !update.username) return alert('Nama & Username wajib diisi!');
+  const { error } = await supabaseClient.from('karyawan').update(update).eq('id', user.id);
+  if(error) return alert('Gagal simpan profil: '+error.message);
+  // Update data login di HP biar langsung berubah tanpa login ulang
+  user = { ...user, ...update };
+  if(pw) user.password = pw;
+  localStorage.setItem('user_login', JSON.stringify(user));
+  document.getElementById('namaUser').innerText = user.nama;
+  if(user.foto) document.getElementById('fotoHeader').src = user.foto;
+  alert('Profil berhasil disimpan ✓');
+  tutupProfil();
+}
 
 function updateJam(){
   let now = new Date();
@@ -132,7 +187,6 @@ async function loadSetting(){
   document.getElementById('namaKantorLabel2').innerText = setting.nama_kantor || 'Kalurahan Demangrejo';
   document.getElementById('radiusLabel2').innerText = setting.radius_meter+' m';
   document.getElementById('labelRadiusBar').innerText = 'Radius '+setting.radius_meter+' m';
-  // PETA OTOMATIS KE TITIK ADMIN - PAKE MARKER MERAH PAS DI TITIK
   let q = encodeURIComponent(setting.nama_kantor || 'Kalurahan Demangrejo');
   document.getElementById('googleMapsFrame').src = `https://www.google.com/maps?q=${setting.lat_kantor},${setting.lng_kantor}(${q})&z=18&output=embed`;
   document.getElementById('bukaGoogleMaps').href = `https://www.google.com/maps/search/?api=1&query=${setting.lat_kantor},${setting.lng_kantor}`;
@@ -173,7 +227,7 @@ function cekLokasi(manual=false){
     jarak = hitungJarak(pos.coords.latitude, pos.coords.longitude, setting.lat_kantor, setting.lng_kantor);
     hitungMundur = 5;
     updateZona();
-  }, ()=>{ document.getElementById('statusZona').innerText='❌ GPS Mati - Aktifkan GPS'; document.getElementById('statusZona').className='text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-full'; }, { enableHighAccuracy:true, timeout:10000 });
+  }, ()=>{ document.getElementById('statusZona').innerText='❌ GPS Mati - Aktifkan GPS'; }, { enableHighAccuracy:true, timeout:10000 });
 }
 function updateZona(){
   let dalam = jarak <= setting.radius_meter;
@@ -182,7 +236,6 @@ function updateZona(){
   let elStatus = document.getElementById('statusZona');
   let bar = document.getElementById('barJarak');
   elJarak.innerText = Math.round(jarak)+' m';
-  // Bar: kalau jauh, merah penuh. Kalau dekat, hijau mengecil.
   let persen = Math.min(100, (jarak / (setting.radius_meter*3)) * 100);
   bar.style.width = Math.max(5, persen)+'%';
   if(dalam){
@@ -201,13 +254,11 @@ function updateZona(){
     bar.style.backgroundColor = '#EF4444';
   }
 }
-// AUTO REFRESH GPS TIAP 5 DETIK
 setInterval(()=>{
   hitungMundur--;
   if(hitungMundur<=0){ cekLokasi(false); }
   document.getElementById('detikRefresh').innerText = Math.max(0, hitungMundur);
 }, 1000);
-
 async function absenMasuk(){
   if(jarak > setting.radius_meter) return alert('Kamu di luar zona kantor ('+Math.round(jarak)+' m). Dekati kantor dulu!');
   if(dataHariIni?.jam_masuk) return alert('Kamu sudah absen masuk hari ini!');
