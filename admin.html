@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Absensi</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-gray-100 p-4">
+<div class="max-w-5xl mx-auto">
+  <div class="flex flex-wrap gap-2 justify-between items-center bg-[#0D47A1] text-white p-4 rounded-2xl">
+    <h1 class="font-bold text-xl">📊 Dashboard Admin - Absensi Kantor</h1>
+    <button onclick="exportExcel()" class="bg-green-500 px-4 py-2 rounded-xl font-bold text-sm">⬇ Export Excel (CSV)</button>
+  </div>
+
+  <div class="grid grid-cols-3 gap-3 mt-4">
+    <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Total Karyawan</p><p id="totalKaryawan" class="text-3xl font-bold">-</p></div>
+    <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Hadir Hari Ini</p><p id="hadirHariIni" class="text-3xl font-bold text-green-600">-</p></div>
+    <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Belum Absen</p><p id="belumAbsen" class="text-3xl font-bold text-red-600">-</p></div>
+  </div>
+
+  <div class="bg-white rounded-2xl mt-4 overflow-x-auto">
+    <table class="w-full text-sm min-w-[600px]">
+      <thead class="bg-gray-50"><tr class="text-left"><th class="p-3">Tanggal</th><th class="p-3">Nama</th><th class="p-3">Masuk</th><th class="p-3">Pulang</th><th class="p-3">Jarak</th><th class="p-3">Status</th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="6" class="p-4 text-center text-gray-400">Loading...</td></tr></tbody>
+    </table>
+  </div>
+  <p class="text-center text-xs text-gray-400 mt-3">Auto refresh tiap 10 detik • Mode: Klik tombol + Dalam Zona (Tanpa Facecam)</p>
+</div>
+
+<script>
+// ===== GANTI 2 INI SAMA KAYAK DI index.html =====
+const SUPABASE_URL = "https://rgvmaukbtaodnnsnjikl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_wmy0Yuvhfkr8LepiwlU0tA_J6jLH0wa";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let dataRekap = [];
+
+async function load(){
+  const { data: rekap } = await supabaseClient.from('absensi').select('*, karyawan(nama,nip,jabatan)').order('tanggal',{ascending:false}).order('jam_masuk',{ascending:false}).limit(100);
+  const { data: karyawan } = await supabaseClient.from('karyawan').select('*');
+  dataRekap = rekap || [];
+  document.getElementById('totalKaryawan').innerText = (karyawan||[]).length;
+  const today = new Date().toISOString().slice(0,10);
+  const hadir = dataRekap.filter(r=>r.tanggal===today).length;
+  document.getElementById('hadirHariIni').innerText = hadir;
+  document.getElementById('belumAbsen').innerText = (karyawan||[]).length - hadir;
+  document.getElementById('tbody').innerHTML = dataRekap.length ? dataRekap.map(r=>`
+    <tr class="border-t"><td class="p-3">${r.tanggal}</td>
+    <td class="p-3 font-bold">${r.karyawan?.nama||'-'}<br><span class="text-gray-400 text-xs">${r.karyawan?.nip||''} • ${r.karyawan?.jabatan||''}</span></td>
+    <td class="p-3 text-green-600 font-bold">${r.jam_masuk ? r.jam_masuk.slice(0,5) : '-'}</td>
+    <td class="p-3 text-red-600 font-bold">${r.jam_pulang ? r.jam_pulang.slice(0,5) : '-'}</td>
+    <td class="p-3">${r.jarak_masuk ? Math.round(r.jarak_masuk)+' m' : '-'}</td>
+    <td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">${r.status||'Hadir'}</span></td></tr>`).join('') : '<tr><td colspan="6" class="p-4 text-center text-gray-400">Belum ada data absensi</td></tr>';
+}
+
+function exportExcel(){
+  if(!dataRekap.length) return alert('Belum ada data');
+  let csv = "Tanggal,NIP,Nama,Jabatan,Jam Masuk,Jam Pulang,Jarak,Status\n";
+  dataRekap.forEach(r=>{
+    csv += `${r.tanggal},${r.karyawan?.nip||''},${r.karyawan?.nama||''},${r.karyawan?.jabatan||''},${r.jam_masuk||''},${r.jam_pulang||''},${r.jarak_masuk||''},${r.status||''}\n`;
+  });
+  let blob = new Blob([csv], {type:'text/csv'});
+  let a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'rekap-absensi.csv'; a.click();
+}
+load(); setInterval(load, 10000);
+</script>
+</body>
+</html>
