@@ -122,7 +122,13 @@ async function absen(tipe){
   alert('Berhasil Absen '+tipe+' pukul '+jam+' ✓');
   location.reload();
 }
-document.getElementById('tanggal').innerText = new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' • '+jamNow();
+function updateJam(){
+  let d = new Date();
+  let jam = String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0')+":"+String(d.getSeconds()).padStart(2,'0');
+  document.getElementById('tanggal').innerText = d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short',year:'numeric'})+' • '+jam;
+}
+updateJam();
+setInterval(updateJam, 1000); // update tiap 1 detik biar gerak
 loadDariDatabase(); cekLokasi();
 </script>
 </body>
