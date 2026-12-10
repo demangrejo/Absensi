@@ -15,14 +15,13 @@
     <div><h1 class="font-bold text-xl">📊 Admin - Absensi Kantor</h1><p class="text-sm text-blue-200" id="adminNama">Loading...</p></div>
     <button onclick="logout()" class="bg-red-500 px-4 py-2 rounded-xl text-sm font-bold">Keluar</button>
   </div>
-
   <div class="flex gap-2 mt-4 flex-wrap">
     <button id="btnTabRekap" onclick="showTab('rekap')" class="bg-[#0D47A1] text-white px-4 py-2 rounded-xl font-bold text-sm">📋 Rekap</button>
     <button id="btnTabKaryawan" onclick="showTab('karyawan')" class="bg-white px-4 py-2 rounded-xl font-bold text-sm">👥 Karyawan</button>
     <button id="btnTabSetting" onclick="showTab('setting')" class="bg-white px-4 py-2 rounded-xl font-bold text-sm">⚙️ Pengaturan</button>
   </div>
 
-  <!-- ============ TAB REKAP ============ -->
+  <!-- REKAP -->
   <div id="tabRekap">
     <div class="grid grid-cols-3 gap-3 mt-4">
       <div class="bg-white p-4 rounded-2xl"><p class="text-gray-500 text-sm">Total Karyawan</p><p id="totalKaryawan" class="text-3xl font-bold">-</p></div>
@@ -32,79 +31,74 @@
     <div class="bg-white rounded-2xl mt-4 p-4">
       <h3 class="font-bold">Rekap Absensi</h3>
       <div class="flex flex-wrap gap-2 items-center mt-3">
-        <div class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg">
-          <span class="text-xs font-bold">Dari:</span><input type="date" id="filterDari" class="border rounded-lg p-2 text-sm">
-          <span class="text-xs font-bold">Sampai:</span><input type="date" id="filterSampai" class="border rounded-lg p-2 text-sm">
-        </div>
-        <div class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg">
-          <span class="text-xs font-bold">Bulan:</span><input type="month" id="filterBulan" class="border rounded-lg p-2 text-sm">
-        </div>
+        <div class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg"><span class="text-xs font-bold">Dari:</span><input type="date" id="filterDari" class="border rounded-lg p-2 text-sm"><span class="text-xs font-bold">Sampai:</span><input type="date" id="filterSampai" class="border rounded-lg p-2 text-sm"></div>
+        <div class="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-lg"><span class="text-xs font-bold">Bulan:</span><input type="month" id="filterBulan" class="border rounded-lg p-2 text-sm"></div>
         <button onclick="loadRekap()" class="bg-gray-100 px-3 py-2 rounded-lg text-sm font-bold">Filter</button>
         <button onclick="resetFilter()" class="bg-gray-100 px-3 py-2 rounded-lg text-sm">Reset</button>
         <button onclick="downloadExcel()" class="bg-green-600 text-white px-4 py-2 rounded-lg font-bold text-sm">⬇ Download Excel (.xlsx)</button>
       </div>
       <p id="infoFilter" class="text-xs text-gray-500 mt-1">Menampilkan: Semua Data</p>
-      <div class="overflow-x-auto mt-3">
-        <table class="w-full text-sm min-w-[700px]"><thead class="bg-gray-50"><tr class="text-left"><th class="p-3">Tanggal</th><th class="p-3">ID</th><th class="p-3">Nama</th><th class="p-3">Jabatan</th><th class="p-3">Masuk</th><th class="p-3">Pulang</th><th class="p-3">Terlambat</th><th class="p-3">Status</th></tr></thead>
-        <tbody id="tbody"></tbody></table>
-      </div>
+      <div class="overflow-x-auto mt-3"><table class="w-full text-sm min-w-[700px]"><thead class="bg-gray-50"><tr class="text-left"><th class="p-3">Tanggal</th><th class="p-3">ID</th><th class="p-3">Nama</th><th class="p-3">Jabatan</th><th class="p-3">Masuk</th><th class="p-3">Pulang</th><th class="p-3">Terlambat</th><th class="p-3">Status</th></tr></thead><tbody id="tbody"></tbody></table></div>
     </div>
   </div>
 
-  <!-- ============ TAB KARYAWAN ============ -->
+  <!-- KARYAWAN -->
   <div id="tabKaryawan" class="hidden">
     <div class="bg-white rounded-2xl mt-4 p-4">
-      <h3 class="font-bold">➕ Tambah Karyawan Baru</h3>
-      <p class="text-xs text-gray-500">Tidak ada NIP, hanya pakai ID.</p>
+      <h3 class="font-bold">➕ Tambah Karyawan Baru</h3><p class="text-xs text-gray-500">Tidak ada NIP, hanya pakai ID.</p>
       <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mt-3">
         <input id="newNama" placeholder="Nama Lengkap" class="border rounded-xl p-3">
         <input id="newNip" placeholder="ID Karyawan (ex: 001)" class="border rounded-xl p-3">
-        <select id="newJabatan" class="border rounded-xl p-3">
-          <option value="">-- Pilih Jabatan --</option>
-          <option value="Lurah">Lurah</option>
-          <option value="Carik">Carik</option>
-          <option value="Ulu-ulu">Ulu-ulu</option>
-          <option value="Jagabaya">Jagabaya</option>
-          <option value="Kamituwa">Kamituwa</option>
-          <option value="Danarta">Danarta</option>
-          <option value="Palakta">Palakta</option>
-          <option value="Dukuh">Dukuh</option>
-          <option value="Staff">Staff</option>
-        </select>
+        <select id="newJabatan" class="border rounded-xl p-3"><option value="">-- Pilih Jabatan --</option><option value="Lurah">Lurah</option><option value="Carik">Carik</option><option value="Ulu-ulu">Ulu-ulu</option><option value="Jagabaya">Jagabaya</option><option value="Kamituwa">Kamituwa</option><option value="Danarta">Danarta</option><option value="Palakta">Palakta</option><option value="Dukuh">Dukuh</option><option value="Staff">Staff</option></select>
         <input id="newUsername" placeholder="Username login" class="border rounded-xl p-3">
         <input id="newPassword" placeholder="Password" class="border rounded-xl p-3">
         <select id="newRole" class="border rounded-xl p-3"><option value="karyawan">Karyawan</option><option value="admin">Admin</option></select>
       </div>
       <button onclick="tambahKaryawan()" class="w-full bg-[#0D47A1] text-white font-bold py-3 rounded-xl mt-3">Tambah Karyawan</button>
     </div>
+
+    <!-- DOWNLOAD / UPLOAD KARYAWAN -->
     <div class="bg-white rounded-2xl mt-4 p-4">
-      <h3 class="font-bold">Daftar Karyawan</h3>
-      <div id="listKaryawan" class="mt-3 space-y-2"></div>
+      <h3 class="font-bold">📁 Download / Upload Info Karyawan (Excel)</h3>
+      <p class="text-xs text-gray-500 mt-1">Cara pakai: 1. Download Template -> 2. Isi di Excel -> 3. Upload lagi, semua karyawan langsung masuk.</p>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <button onclick="downloadTemplateKaryawan()" class="bg-gray-100 font-bold px-4 py-2.5 rounded-xl text-sm">📄 Download Template Excel</button>
+        <button onclick="downloadKaryawanExcel()" class="bg-green-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">⬇ Download Info Karyawan</button>
+        <label class="bg-[#0D47A1] text-white font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">⬆ Upload Info Karyawan<input type="file" id="fileUploadKaryawan" accept=".xlsx,.xls,.csv" class="hidden" onchange="uploadKaryawanExcel(event)"></label>
+      </div>
+      <p id="infoUpload" class="text-xs text-gray-500 mt-2"></p>
+      <p class="text-xs text-gray-400 mt-1">Format Excel: ID | Nama | Jabatan | Username | Password | Role. Jabatan harus persis: Lurah, Carik, Ulu-ulu, Jagabaya, Kamituwa, Danarta, Palakta, Dukuh, Staff.</p>
     </div>
 
-    <!-- POPUP EDIT KARYAWAN -->
+    <div class="bg-white rounded-2xl mt-4 p-4"><h3 class="font-bold">Daftar Karyawan</h3><div id="listKaryawan" class="mt-3 space-y-2"></div></div>
+
+    <!-- POPUP EDIT - LENGKAP KAYAK PROFIL -->
     <div id="modalEdit" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-      <div class="bg-white rounded-2xl p-5 w-full max-w-md">
-        <h3 class="font-bold text-lg">✏️ Edit Karyawan</h3>
+      <div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto">
+        <h3 class="font-black text-lg">👤 Pengaturan Profil Saya</h3>
+        <p class="text-xs text-gray-500">Ganti foto langsung dari Galeri / Folder HP kamu.</p>
+        <div class="text-center mt-3">
+          <img id="editPreviewFoto" src="https://via.placeholder.com/100" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-blue-100">
+          <label class="inline-block mt-2 bg-[#0D47A1] text-white font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">📸 Pilih Foto dari Galeri / Folder<input type="file" id="editInputFoto" accept="image/*" class="hidden" onchange="previewFotoEdit(event)"></label>
+          <p id="editInfoFoto" class="text-[11px] text-gray-400 mt-1">Format: JPG / PNG • Max 2 MB • Otomatis dikecilin biar gak berat</p>
+          <button onclick="hapusFotoEdit()" class="text-red-500 text-xs font-bold mt-1">Hapus Foto (Balik ke Default)</button>
+        </div>
         <div class="space-y-2 mt-3">
-          <input id="editNama" placeholder="Nama Lengkap" class="w-full border rounded-xl p-3">
-          <input id="editNip" placeholder="ID Karyawan" class="w-full border rounded-xl p-3">
-          <select id="editJabatan" class="w-full border rounded-xl p-3">
-            <option value="Lurah">Lurah</option><option value="Carik">Carik</option><option value="Ulu-ulu">Ulu-ulu</option><option value="Jagabaya">Jagabaya</option><option value="Kamituwa">Kamituwa</option><option value="Danarta">Danarta</option><option value="Palakta">Palakta</option><option value="Dukuh">Dukuh</option><option value="Staff">Staff</option><option value="Admin">Admin</option>
-          </select>
-          <input id="editUsername" placeholder="Username login" class="w-full border rounded-xl p-3">
-          <input id="editPassword" placeholder="Password Baru (kosongkan kalau tidak mau ganti)" class="w-full border rounded-xl p-3">
-          <select id="editRole" class="w-full border rounded-xl p-3"><option value="karyawan">Karyawan</option><option value="admin">Admin</option></select>
+          <div><label class="text-xs font-bold">Nama Lengkap</label><input id="editNama" class="w-full border rounded-xl p-3 mt-1"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-xs font-bold">ID Karyawan</label><input id="editNip" class="w-full border rounded-xl p-3 mt-1"></div>
+            <div><label class="text-xs font-bold">Jabatan</label><select id="editJabatan" class="w-full border rounded-xl p-3 mt-1"><option value="Lurah">Lurah</option><option value="Carik">Carik</option><option value="Ulu-ulu">Ulu-ulu</option><option value="Jagabaya">Jagabaya</option><option value="Kamituwa">Kamituwa</option><option value="Danarta">Danarta</option><option value="Palakta">Palakta</option><option value="Dukuh">Dukuh</option><option value="Staff">Staff</option><option value="Admin">Admin</option></select></div>
+          </div>
+          <div><label class="text-xs font-bold">Username Login</label><input id="editUsername" class="w-full border rounded-xl p-3 mt-1"></div>
+          <div><label class="text-xs font-bold">Password Baru (kosongkan kalau tidak mau ganti)</label><input id="editPassword" placeholder="Password baru..." class="w-full border rounded-xl p-3 mt-1"></div>
+          <div><label class="text-xs font-bold">Role</label><select id="editRole" class="w-full border rounded-xl p-3 mt-1"><option value="karyawan">karyawan</option><option value="admin">admin</option></select></div>
         </div>
-        <div class="flex gap-2 mt-4">
-          <button onclick="tutupEdit()" class="flex-1 bg-gray-100 font-bold py-3 rounded-xl">Batal</button>
-          <button onclick="simpanEdit()" class="flex-1 bg-[#0D47A1] text-white font-bold py-3 rounded-xl">Simpan Perubahan</button>
-        </div>
+        <div class="flex gap-2 mt-4"><button onclick="tutupEdit()" class="flex-1 bg-gray-100 font-bold py-3 rounded-xl">Batal</button><button onclick="simpanEdit()" class="flex-1 bg-[#0D47A1] text-white font-bold py-3 rounded-xl">Simpan Profil</button></div>
       </div>
     </div>
   </div>
 
-  <!-- ============ TAB PENGATURAN - PICKUP MAPS ============ -->
+  <!-- PENGATURAN -->
   <div id="tabSetting" class="hidden">
     <div class="bg-white rounded-2xl mt-4 p-4">
       <h3 class="font-bold">⚙️ Pengaturan Jam Kerja & Zona</h3>
@@ -116,38 +110,20 @@
         <div><label class="text-sm font-bold">Radius Zona (meter)</label><input id="setRadius" type="number" class="w-full border rounded-xl p-3 mt-1" oninput="updateLingkaran()"></div>
         <div><label class="text-sm font-bold">Cari Lokasi</label><div class="flex gap-1 mt-1"><input id="cariLokasi" placeholder="Cari: Kalurahan Demangrejo" class="w-full border rounded-xl p-3"><button onclick="cariDiMaps()" class="bg-gray-100 px-3 rounded-xl">🔍</button></div></div>
       </div>
-      <div class="mt-4">
-        <p class="text-sm font-bold mb-2">📍 Klik Peta Untuk Pilih Titik Kantor <span class="font-normal text-gray-500">(atau geser pin merahnya)</span></p>
-        <div id="mapPicker" class="w-full h-[350px] rounded-2xl border z-0"></div>
-        <div class="flex flex-wrap gap-2 mt-2 text-sm">
-          <div class="bg-blue-50 px-3 py-2 rounded-lg">Lat: <b id="labelLat">-</b></div>
-          <div class="bg-blue-50 px-3 py-2 rounded-lg">Lng: <b id="labelLng">-</b></div>
-          <div class="bg-green-50 px-3 py-2 rounded-lg">Radius: <b id="labelRadius">100 m</b></div>
-          <input id="setLat" type="hidden"><input id="setLng" type="hidden">
-        </div>
-      </div>
-      <div class="flex gap-2 mt-3 flex-wrap">
-        <button onclick="pakaiLokasiSaya()" class="bg-amber-100 text-amber-800 font-bold px-4 py-2 rounded-xl text-sm">📍 Pakai Lokasi Saya</button>
-        <button onclick="simpanSetting()" class="bg-[#0D47A1] text-white font-bold px-6 py-2 rounded-xl text-sm">Simpan Pengaturan</button>
-      </div>
-      <p class="text-xs text-gray-500 mt-2">Klik peta / geser pin -> Lat & Lng otomatis keisi -> Klik Simpan Pengaturan. Lingkaran biru = zona absen.</p>
+      <div class="mt-4"><p class="text-sm font-bold mb-2">📍 Klik Peta Untuk Pilih Titik Kantor <span class="font-normal text-gray-500">(atau geser pin merahnya)</span></p><div id="mapPicker" class="w-full h-[350px] rounded-2xl border z-0"></div><div class="flex flex-wrap gap-2 mt-2 text-sm"><div class="bg-blue-50 px-3 py-2 rounded-lg">Lat: <b id="labelLat">-</b></div><div class="bg-blue-50 px-3 py-2 rounded-lg">Lng: <b id="labelLng">-</b></div><div class="bg-green-50 px-3 py-2 rounded-lg">Radius: <b id="labelRadius">100 m</b></div><input id="setLat" type="hidden"><input id="setLng" type="hidden"></div></div>
+      <div class="flex gap-2 mt-3 flex-wrap"><button onclick="pakaiLokasiSaya()" class="bg-amber-100 text-amber-800 font-bold px-4 py-2 rounded-xl text-sm">📍 Pakai Lokasi Saya</button><button onclick="simpanSetting()" class="bg-[#0D47A1] text-white font-bold px-6 py-2 rounded-xl text-sm">Simpan Pengaturan</button></div>
     </div>
   </div>
 </div>
-
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// ===== GANTI 2 INI =====
 const SUPABASE_URL = "https://rgvmaukbtaodnnsnjikl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wmy0Yuvhfkr8LepiwlU0tA_J6jLH0wa";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
 let user = JSON.parse(localStorage.getItem('user_login')||'null');
 if(!user || user.role!=='admin'){ alert('Hanya admin'); location.href='login.html'; }
 document.getElementById('adminNama').innerText = 'Halo, '+user.nama+' • Admin';
-let dataRekap=[], listKaryawan=[], setting={};
-let editId = null;
-
+let dataRekap=[], listKaryawan=[], setting={}; let editId = null; let editFotoBaru = null;
 function showTab(tab){
   ['rekap','karyawan','setting'].forEach(t=>{
     document.getElementById('tab'+t.charAt(0).toUpperCase()+t.slice(1)).classList.toggle('hidden', t!==tab);
@@ -156,8 +132,6 @@ function showTab(tab){
   if(tab==='karyawan') loadKaryawan();
   if(tab==='setting'){ loadSetting(); setTimeout(()=>{ initMapPicker(); if(mapPicker) mapPicker.invalidateSize(); },300); }
 }
-
-// --- REKAP + FILTER ---
 async function loadSetting(){
   const { data } = await supabaseClient.from('setting_kantor').select('*').eq('id',1).single();
   if(data) setting=data;
@@ -174,9 +148,7 @@ async function loadRekap(){
   const { data: rekap } = await supabaseClient.from('absensi').select('*, karyawan(nama,nip,jabatan)').order('tanggal',{ascending:false}).order('jam_masuk',{ascending:false}).limit(500);
   const { data: karyawan } = await supabaseClient.from('karyawan').select('*');
   dataRekap=rekap||[]; listKaryawan=karyawan||[];
-  let dari=document.getElementById('filterDari').value;
-  let sampai=document.getElementById('filterSampai').value;
-  let bulan=document.getElementById('filterBulan').value;
+  let dari=document.getElementById('filterDari').value; let sampai=document.getElementById('filterSampai').value; let bulan=document.getElementById('filterBulan').value;
   let tampil=dataRekap; let label='Semua Data';
   if(bulan){ tampil=dataRekap.filter(r=>r.tanggal.startsWith(bulan)); label='Bulan: '+bulan; }
   else if(dari && sampai){ tampil=dataRekap.filter(r=>r.tanggal>=dari && r.tanggal<=sampai); label='Rentang: '+dari+' s/d '+sampai; }
@@ -191,13 +163,8 @@ async function loadRekap(){
   await loadSetting();
   document.getElementById('tbody').innerHTML=tampil.length ? tampil.map(r=>{
     let telat='-';
-    if(r.jam_masuk){
-      let [jh,jm]=(setting.jam_masuk||'07:00:00').split(':').map(Number);
-      let [ah,am]=r.jam_masuk.split(':').map(Number);
-      let t=(ah*60+am)-(jh*60+jm)-(setting.toleransi_menit||15);
-      telat = t>0 ? t+' menit' : 'Tepat Waktu';
-    }
-    return `<tr class="border-t"><td class="p-3">${r.tanggal}</td><td class="p-3 font-bold">${r.karyawan?.nip||'-'}</td><td class="p-3 font-bold">${r.karyawan?.nama||'-'}</td><td class="p-3">${r.karyawan?.jabatan||'-'}</td><td class="p-3 text-green-600 font-bold">${r.jam_masuk?r.jam_masuk.slice(0,5):'-'}</td><td class="p-3 text-red-600 font-bold">${r.jam_pulang?r.jam_pulang.slice(0,5):'-'}</td><td class="p-3 ${telat.includes('menit')?'text-red-600 font-bold':''}">${telat}</td><td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">${r.status}</span></td></tr>`;
+    if(r.jam_masuk){ let [jh,jm]=(setting.jam_masuk||'07:00:00').split(':').map(Number); let [ah,am]=r.jam_masuk.split(':').map(Number); let t=(ah*60+am)-(jh*60+jm)-(setting.toleransi_menit||15); telat = t>0 ? t+' menit' : 'Tepat Waktu'; }
+    return `<tr class="border-t"><td class="p-3">${r.tanggal}</td><td class="p-3 font-bold">${r.karyawan?.nip||'-'}</td><td class="p-3 font-bold">${r.karyawan?.nama||'-'}</td><td class="p-3">${r.karyawan?.jabatan||'-'}</td><td class="p-3 text-green-600 font-bold">${r.jam_masuk?r.jam_masuk.slice(0,5):'-'}</td><td class="p-3 text-red-600 font-bold">${r.jam_pulang?r.jam_pulang.slice(0,5):'-'}</td><td class="p-3">${telat}</td><td class="p-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">${r.status}</span></td></tr>`;
   }).join('') : '<tr><td colspan="8" class="p-4 text-center text-gray-400">Belum ada data</td></tr>';
 }
 function resetFilter(){ document.getElementById('filterDari').value=''; document.getElementById('filterSampai').value=''; document.getElementById('filterBulan').value=''; loadRekap(); }
@@ -206,55 +173,37 @@ function downloadExcel(){
   if(!dataDownload.length) return alert('Belum ada data untuk filter ini');
   let rows = dataDownload.map(r=>{
     let telat='-';
-    if(r.jam_masuk){
-      let [jh,jm]=(setting.jam_masuk||'07:00:00').split(':').map(Number);
-      let [ah,am]=r.jam_masuk.split(':').map(Number);
-      let t=(ah*60+am)-(jh*60+jm)-(setting.toleransi_menit||15);
-      telat = t>0 ? t+' menit' : 'Tepat Waktu';
-    }
+    if(r.jam_masuk){ let [jh,jm]=(setting.jam_masuk||'07:00:00').split(':').map(Number); let [ah,am]=r.jam_masuk.split(':').map(Number); let t=(ah*60+am)-(jh*60+jm)-(setting.toleransi_menit||15); telat = t>0 ? t+' menit' : 'Tepat Waktu'; }
     return { Tanggal: r.tanggal, ID: r.karyawan?.nip, Nama: r.karyawan?.nama, Jabatan: r.karyawan?.jabatan, 'Jam Masuk': r.jam_masuk, 'Jam Pulang': r.jam_pulang, Terlambat: telat, Status: r.status, 'Jarak (m)': r.jarak_masuk };
   });
-  const ws = XLSX.utils.json_to_sheet(rows);
-  ws['!cols']=[{wch:12},{wch:10},{wch:20},{wch:15},{wch:12},{wch:12},{wch:15},{wch:10},{wch:10}];
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi");
+  const ws = XLSX.utils.json_to_sheet(rows); ws['!cols']=[{wch:12},{wch:10},{wch:20},{wch:15},{wch:12},{wch:12},{wch:15},{wch:10},{wch:10}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Rekap Absensi");
   let namaFile = "Rekap-Absensi-" + (window.labelFilter || 'Semua').replace(/[^a-zA-Z0-9-]/g,'_') + ".xlsx";
   XLSX.writeFile(wb, namaFile);
 }
-
-// --- KARYAWAN : TAMBAH + EDIT + RESET + HAPUS ---
+// ===== KARYAWAN =====
 async function loadKaryawan(){
   const { data } = await supabaseClient.from('karyawan').select('*').order('nama');
   listKaryawan=data||[];
   document.getElementById('listKaryawan').innerHTML=listKaryawan.map(k=>`
-    <div class="flex justify-between items-center border rounded-xl p-3 flex-wrap gap-2">
-      <div class="flex items-center gap-3"><img src="${k.foto||'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover bg-gray-100"><div><p class="font-bold">${k.nama}</p><p class="text-xs text-gray-500">ID: ${k.nip} • ${k.jabatan} • @${k.username} • ${k.role}</p></div></div>
-      <div class="flex gap-1 flex-wrap">
-        <button onclick="bukaEdit(${k.id})" class="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg text-sm font-bold">✏️ Edit</button>
-        <button onclick="resetPassword(${k.id},'${k.nama}')" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-lg text-sm font-bold">🔑 Reset Pw</button>
-        <button onclick="hapusKaryawan(${k.id},'${k.nama}')" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg text-sm font-bold">Hapus</button>
-      </div>
-    </div>`).join('');
+    <div class="flex justify-between items-center border rounded-xl p-3 flex-wrap gap-2"><div class="flex items-center gap-3"><img src="${k.foto||'https://via.placeholder.com/40'}" class="w-10 h-10 rounded-full object-cover bg-gray-100"><div><p class="font-bold">${k.nama}</p><p class="text-xs text-gray-500">ID: ${k.nip} • ${k.jabatan} • @${k.username} • ${k.role}</p></div></div><div class="flex gap-1 flex-wrap"><button onclick="bukaEdit(${k.id})" class="bg-amber-100 text-amber-800 px-3 py-1 rounded-lg text-sm font-bold">✏️ Edit</button><button onclick="resetPassword(${k.id},'${k.nama}')" class="bg-blue-100 text-blue-800 px-3 py-1 rounded-lg text-sm font-bold">🔑 Reset Pw</button><button onclick="hapusKaryawan(${k.id},'${k.nama}')" class="bg-red-100 text-red-600 px-3 py-1 rounded-lg text-sm font-bold">Hapus</button></div></div>`).join('');
 }
 async function tambahKaryawan(){
-  let nama=document.getElementById('newNama').value.trim();
-  let nip=document.getElementById('newNip').value.trim();
-  let jabatan=document.getElementById('newJabatan').value;
-  let username=document.getElementById('newUsername').value.trim();
-  let password=document.getElementById('newPassword').value.trim();
-  let role=document.getElementById('newRole').value;
+  let nama=document.getElementById('newNama').value.trim(); let nip=document.getElementById('newNip').value.trim(); let jabatan=document.getElementById('newJabatan').value; let username=document.getElementById('newUsername').value.trim(); let password=document.getElementById('newPassword').value.trim(); let role=document.getElementById('newRole').value;
   if(!nama||!nip||!jabatan||!username||!password) return alert('Isi semua field dulu, termasuk Jabatan!');
   const { error } = await supabaseClient.from('karyawan').insert({nama,nip,jabatan,username,password,role});
   if(error) return alert('Gagal: '+error.message);
   alert('Karyawan berhasil ditambah ✓ ID: '+nip);
-  ['newNama','newNip','newUsername','newPassword'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('newJabatan').value='';
+  ['newNama','newNip','newUsername','newPassword'].forEach(id=>document.getElementById(id).value=''); document.getElementById('newJabatan').value='';
   loadKaryawan(); loadRekap();
 }
+// ===== EDIT LENGKAP + FOTO =====
 function bukaEdit(id){
-  let k = listKaryawan.find(x=>x.id===id);
-  if(!k) return;
-  editId = id;
+  let k = listKaryawan.find(x=>x.id===id); if(!k) return;
+  editId = id; editFotoBaru = null;
+  document.getElementById('editInputFoto').value='';
+  document.getElementById('editPreviewFoto').src = k.foto || 'https://via.placeholder.com/100';
+  document.getElementById('editInfoFoto').innerText='Format: JPG / PNG • Max 2 MB • Otomatis dikecilin biar gak berat';
   document.getElementById('editNama').value = k.nama;
   document.getElementById('editNip').value = k.nip;
   document.getElementById('editJabatan').value = k.jabatan;
@@ -263,42 +212,96 @@ function bukaEdit(id){
   document.getElementById('editRole').value = k.role;
   document.getElementById('modalEdit').classList.remove('hidden');
 }
-function tutupEdit(){ document.getElementById('modalEdit').classList.add('hidden'); editId=null; }
-async function simpanEdit(){
-  let update = {
-    nama: document.getElementById('editNama').value.trim(),
-    nip: document.getElementById('editNip').value.trim(),
-    jabatan: document.getElementById('editJabatan').value,
-    username: document.getElementById('editUsername').value.trim(),
-    role: document.getElementById('editRole').value
+function tutupEdit(){ document.getElementById('modalEdit').classList.add('hidden'); editId=null; editFotoBaru=null; }
+function previewFotoEdit(event){
+  let file = event.target.files[0]; if(!file) return;
+  if(!file.type.startsWith('image/')) return alert('Pilih file gambar ya!');
+  if(file.size > 2*1024*1024) return alert('Foto kegedean! Max 2 MB.');
+  let reader = new FileReader();
+  reader.onload = function(e){
+    let img = new Image();
+    img.onload = function(){
+      let canvas = document.createElement('canvas'); let max=400; let w=img.width, h=img.height;
+      if(w>h){ if(w>max){ h=h*max/w; w=max; } } else { if(h>max){ w=w*max/h; h=max; } }
+      canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h);
+      editFotoBaru = canvas.toDataURL('image/jpeg',0.8);
+      document.getElementById('editPreviewFoto').src = editFotoBaru;
+      document.getElementById('editInfoFoto').innerText='✅ Foto baru dipilih! Klik Simpan Profil.';
+    };
+    img.src=e.target.result;
   };
-  let pwBaru = document.getElementById('editPassword').value.trim();
-  if(pwBaru) update.password = pwBaru;
+  reader.readAsDataURL(file);
+}
+function hapusFotoEdit(){ editFotoBaru=''; document.getElementById('editPreviewFoto').src='https://via.placeholder.com/100'; document.getElementById('editInputFoto').value=''; document.getElementById('editInfoFoto').innerText='Foto akan dihapus kalau klik Simpan Profil.'; }
+async function simpanEdit(){
+  let update = { nama: document.getElementById('editNama').value.trim(), nip: document.getElementById('editNip').value.trim(), jabatan: document.getElementById('editJabatan').value, username: document.getElementById('editUsername').value.trim(), role: document.getElementById('editRole').value };
+  if(editFotoBaru !== null) update.foto = editFotoBaru;
+  let pwBaru = document.getElementById('editPassword').value.trim(); if(pwBaru) update.password = pwBaru;
   if(!update.nama || !update.nip || !update.username) return alert('Nama, ID, Username wajib diisi!');
   const { error } = await supabaseClient.from('karyawan').update(update).eq('id', editId);
-  if(error) return alert('Gagal: '+error.message);
-  alert('Karyawan berhasil diupdate ✓');
-  tutupEdit(); loadKaryawan();
+  if(error) return alert('Gagal: '+error.message); alert('Karyawan berhasil diupdate ✓'); tutupEdit(); loadKaryawan();
 }
-async function resetPassword(id, nama){
-  let pw = prompt('Reset password untuk '+nama+'\nMasukkan password baru:');
-  if(!pw) return;
-  const { error } = await supabaseClient.from('karyawan').update({ password: pw }).eq('id', id);
-  if(error) return alert('Gagal: '+error.message);
-  alert('Password '+nama+' berhasil direset jadi: '+pw+'\nKasih tau ke karyawan-nya ya.');
-}
-async function hapusKaryawan(id,nama){
-  if(!confirm('Hapus karyawan '+nama+' ?')) return;
-  await supabaseClient.from('karyawan').delete().eq('id',id);
-  alert('Dihapus'); loadKaryawan();
-}
+async function resetPassword(id, nama){ let pw = prompt('Reset password untuk '+nama+'\nMasukkan password baru:'); if(!pw) return; const { error } = await supabaseClient.from('karyawan').update({ password: pw }).eq('id', id); if(error) return alert('Gagal: '+error.message); alert('Password '+nama+' berhasil direset jadi: '+pw); }
+async function hapusKaryawan(id,nama){ if(!confirm('Hapus karyawan '+nama+' ?')) return; await supabaseClient.from('karyawan').delete().eq('id',id); alert('Dihapus'); loadKaryawan(); }
 
-// --- PENGATURAN + MAPS ---
+// ===== DOWNLOAD / UPLOAD EXCEL KARYAWAN =====
+function downloadTemplateKaryawan(){
+  let contoh = [
+    { ID:'001', Nama:'Contoh Lurah', Jabatan:'Lurah', Username:'lurah1', Password:'123456', Role:'karyawan' },
+    { ID:'002', Nama:'Contoh Carik', Jabatan:'Carik', Username:'carik1', Password:'123456', Role:'karyawan' }
+  ];
+  const ws = XLSX.utils.json_to_sheet(contoh); ws['!cols']=[{wch:10},{wch:22},{wch:14},{wch:14},{wch:14},{wch:12}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Karyawan");
+  XLSX.writeFile(wb, "Template-Karyawan.xlsx");
+}
+function downloadKaryawanExcel(){
+  if(!listKaryawan.length) return alert('Belum ada karyawan');
+  let rows = listKaryawan.map(k=>({ ID:k.nip, Nama:k.nama, Jabatan:k.jabatan, Username:k.username, Password:k.password, Role:k.role }));
+  const ws = XLSX.utils.json_to_sheet(rows); ws['!cols']=[{wch:10},{wch:22},{wch:14},{wch:14},{wch:14},{wch:12}];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Karyawan");
+  XLSX.writeFile(wb, "Info-Karyawan-"+new Date().toISOString().slice(0,10)+".xlsx");
+}
+async function uploadKaryawanExcel(event){
+  let file = event.target.files[0]; if(!file) return;
+  document.getElementById('infoUpload').innerText='⏳ Membaca file Excel...';
+  let data = await file.arrayBuffer();
+  let wb = XLSX.read(data, {type:'array'});
+  let sheet = wb.Sheets[wb.SheetNames[0]];
+  let rows = XLSX.utils.sheet_to_json(sheet);
+  if(!rows.length) return alert('File Excel kosong!');
+  // Normalisasi kolom: ID / id / NIP, dll
+  let bersih = [];
+  for(let r of rows){
+    let id = r.ID || r.Id || r.id || r.NIP || r.nip || '';
+    let nama = r.Nama || r.nama || r.NAMA || '';
+    let jabatan = r.Jabatan || r.jabatan || 'Staff';
+    let username = r.Username || r.username || '';
+    let password = r.Password || r.password || '123456';
+    let role = (r.Role || r.role || 'karyawan').toLowerCase();
+    if(!nama || !username) continue;
+    bersih.push({ nip: String(id), nama: String(nama), jabatan: String(jabatan), username: String(username), password: String(password), role });
+  }
+  if(!bersih.length) return alert('Tidak ada data valid! Pastikan kolomnya: ID, Nama, Jabatan, Username, Password, Role');
+  if(!confirm('Upload '+bersih.length+' karyawan dari Excel?\nKaryawan yang username-nya sama akan di-skip / ditimpa? Klik OK untuk lanjut.')) { event.target.value=''; return; }
+  let sukses=0, gagal=0;
+  for(let k of bersih){
+    // Cek username sudah ada belum
+    let { data: ada } = await supabaseClient.from('karyawan').select('id').eq('username', k.username).maybeSingle();
+    let err=null;
+    if(ada){ let r2 = await supabaseClient.from('karyawan').update(k).eq('id', ada.id); err=r2.error; }
+    else { let r2 = await supabaseClient.from('karyawan').insert(k); err=r2.error; }
+    if(err) gagal++; else sukses++;
+  }
+  document.getElementById('infoUpload').innerText='✅ Berhasil: '+sukses+' | Gagal: '+gagal;
+  alert('Upload selesai!\nBerhasil: '+sukses+'\nGagal: '+gagal);
+  event.target.value='';
+  loadKaryawan(); loadRekap();
+}
+// ===== PENGATURAN + MAPS =====
 let mapPicker=null, markerPicker=null, circlePicker=null;
 function initMapPicker(){
   if(mapPicker) return;
-  let lat = parseFloat(document.getElementById('setLat').value) || -7.8893;
-  let lng = parseFloat(document.getElementById('setLng').value) || 110.2042;
+  let lat = parseFloat(document.getElementById('setLat').value) || -7.8893; let lng = parseFloat(document.getElementById('setLng').value) || 110.2042;
   mapPicker = L.map('mapPicker').setView([lat, lng], 16);
   L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains:['mt0','mt1','mt2','mt3'], attribution:'© Google Maps' }).addTo(mapPicker);
   markerPicker = L.marker([lat, lng], { draggable:true }).addTo(mapPicker);
@@ -307,42 +310,12 @@ function initMapPicker(){
   mapPicker.on('click', function(e){ setTitikKantor(e.latlng.lat, e.latlng.lng); });
   markerPicker.on('dragend', function(){ let p=markerPicker.getLatLng(); setTitikKantor(p.lat, p.lng); });
 }
-function setTitikKantor(lat, lng){
-  document.getElementById('setLat').value=lat;
-  document.getElementById('setLng').value=lng;
-  if(markerPicker) markerPicker.setLatLng([lat,lng]);
-  if(circlePicker) circlePicker.setLatLng([lat,lng]);
-  if(mapPicker) mapPicker.panTo([lat,lng]);
-  updateLabel(lat,lng);
-}
-function updateLabel(lat,lng){
-  document.getElementById('labelLat').innerText=parseFloat(lat).toFixed(6);
-  document.getElementById('labelLng').innerText=parseFloat(lng).toFixed(6);
-}
-function updateLingkaran(){
-  let r=parseInt(document.getElementById('setRadius').value)||100;
-  document.getElementById('labelRadius').innerText=r+' m';
-  if(circlePicker) circlePicker.setRadius(r);
-}
-async function cariDiMaps(){
-  let q=document.getElementById('cariLokasi').value.trim();
-  if(!q) return alert('Ketik nama tempat dulu');
-  let res=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q));
-  let data=await res.json();
-  if(!data.length) return alert('Lokasi tidak ketemu');
-  setTitikKantor(parseFloat(data[0].lat), parseFloat(data[0].lon));
-  mapPicker.setView([data[0].lat, data[0].lon], 17);
-}
-async function simpanSetting(){
-  let update={ nama_kantor: document.getElementById('setNamaKantor').value, jam_masuk: document.getElementById('setJamMasuk').value+":00", jam_pulang: document.getElementById('setJamPulang').value+":00", toleransi_menit: parseInt(document.getElementById('setToleransi').value), lat_kantor: parseFloat(document.getElementById('setLat').value), lng_kantor: parseFloat(document.getElementById('setLng').value), radius_meter: parseInt(document.getElementById('setRadius').value) };
-  const { error } = await supabaseClient.from('setting_kantor').update(update).eq('id',1);
-  if(error) return alert('Gagal: '+error.message);
-  alert('Pengaturan berhasil disimpan ✓');
-}
-function pakaiLokasiSaya(){
-  if(!navigator.geolocation) return alert('GPS tidak didukung');
-  navigator.geolocation.getCurrentPosition(pos=>{ setTitikKantor(pos.coords.latitude, pos.coords.longitude); mapPicker.setView([pos.coords.latitude, pos.coords.longitude], 17); alert('Lokasi kamu diambil - Jangan lupa klik Simpan Pengaturan'); });
-}
+function setTitikKantor(lat, lng){ document.getElementById('setLat').value=lat; document.getElementById('setLng').value=lng; if(markerPicker) markerPicker.setLatLng([lat,lng]); if(circlePicker) circlePicker.setLatLng([lat,lng]); if(mapPicker) mapPicker.panTo([lat,lng]); updateLabel(lat,lng); }
+function updateLabel(lat,lng){ document.getElementById('labelLat').innerText=parseFloat(lat).toFixed(6); document.getElementById('labelLng').innerText=parseFloat(lng).toFixed(6); }
+function updateLingkaran(){ let r=parseInt(document.getElementById('setRadius').value)||100; document.getElementById('labelRadius').innerText=r+' m'; if(circlePicker) circlePicker.setRadius(r); }
+async function cariDiMaps(){ let q=document.getElementById('cariLokasi').value.trim(); if(!q) return alert('Ketik nama tempat dulu'); let res=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)); let data=await res.json(); if(!data.length) return alert('Lokasi tidak ketemu'); setTitikKantor(parseFloat(data[0].lat), parseFloat(data[0].lon)); mapPicker.setView([data[0].lat, data[0].lon], 17); }
+async function simpanSetting(){ let update={ nama_kantor: document.getElementById('setNamaKantor').value, jam_masuk: document.getElementById('setJamMasuk').value+":00", jam_pulang: document.getElementById('setJamPulang').value+":00", toleransi_menit: parseInt(document.getElementById('setToleransi').value), lat_kantor: parseFloat(document.getElementById('setLat').value), lng_kantor: parseFloat(document.getElementById('setLng').value), radius_meter: parseInt(document.getElementById('setRadius').value) }; const { error } = await supabaseClient.from('setting_kantor').update(update).eq('id',1); if(error) return alert('Gagal: '+error.message); alert('Pengaturan berhasil disimpan ✓'); }
+function pakaiLokasiSaya(){ if(!navigator.geolocation) return alert('GPS tidak didukung'); navigator.geolocation.getCurrentPosition(pos=>{ setTitikKantor(pos.coords.latitude, pos.coords.longitude); mapPicker.setView([pos.coords.latitude, pos.coords.longitude], 17); alert('Lokasi kamu diambil - Jangan lupa klik Simpan Pengaturan'); }); }
 function logout(){ localStorage.removeItem('user_login'); location.href='login.html'; }
 loadRekap(); setInterval(loadRekap,15000);
 </script>
