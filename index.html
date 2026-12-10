@@ -62,7 +62,12 @@ const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let dalamRadius = false;
 let dataAbsen = {};
 const KARYAWAN_ID = 1;
-function jamNow(){ return new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}); }
+function jamNow(){ 
+  let d = new Date();
+  let h = String(d.getHours()).padStart(2,'0');
+  let m = String(d.getMinutes()).padStart(2,'0');
+  return h+":"+m+":00";
+}
 
 async function loadDariDatabase(){
   const today = new Date().toISOString().slice(0,10);
