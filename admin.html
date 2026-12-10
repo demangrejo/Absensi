@@ -59,11 +59,11 @@
 
     <!-- DOWNLOAD / UPLOAD KARYAWAN -->
     <div class="bg-white rounded-2xl mt-4 p-4">
-      <h3 class="font-bold">📁 Download / Upload Info Karyawan (Excel)</h3>
+      <h3 class="font-bold">📁 Download / Upload Data Karyawan (Excel)</h3>
       <p class="text-xs text-gray-500 mt-1">Cara pakai: 1. Download Template -> 2. Isi di Excel -> 3. Upload lagi, semua karyawan langsung masuk.</p>
       <div class="flex flex-wrap gap-2 mt-3">
         <button onclick="downloadTemplateKaryawan()" class="bg-gray-100 font-bold px-4 py-2.5 rounded-xl text-sm">📄 Download Template Excel</button>
-        <button onclick="downloadKaryawanExcel()" class="bg-green-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">⬇ Download Info Karyawan</button>
+        <button onclick="downloadKaryawanExcel()" class="bg-green-600 text-white font-bold px-4 py-2.5 rounded-xl text-sm">⬇ Download Data Karyawan</button>
         <label class="bg-[#0D47A1] text-white font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">⬆ Upload Info Karyawan<input type="file" id="fileUploadKaryawan" accept=".xlsx,.xls,.csv" class="hidden" onchange="uploadKaryawanExcel(event)"></label>
       </div>
       <p id="infoUpload" class="text-xs text-gray-500 mt-2"></p>
@@ -75,8 +75,8 @@
     <!-- POPUP EDIT - LENGKAP KAYAK PROFIL -->
     <div id="modalEdit" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
       <div class="bg-white rounded-3xl p-5 w-full max-w-md max-h-[92vh] overflow-y-auto">
-        <h3 class="font-black text-lg">👤 Pengaturan Profil Saya</h3>
-        <p class="text-xs text-gray-500">Ganti foto langsung dari Galeri / Folder HP kamu.</p>
+        <h3 class="font-black text-lg">👤 Pengaturan Profil Karyawan</h3>
+        <p class="text-xs text-gray-500">Ganti foto </p>
         <div class="text-center mt-3">
           <img id="editPreviewFoto" src="https://via.placeholder.com/100" class="w-24 h-24 rounded-full object-cover mx-auto border-4 border-blue-100">
           <label class="inline-block mt-2 bg-[#0D47A1] text-white font-bold px-4 py-2.5 rounded-xl text-sm cursor-pointer">📸 Pilih Foto dari Galeri / Folder<input type="file" id="editInputFoto" accept="image/*" class="hidden" onchange="previewFotoEdit(event)"></label>
